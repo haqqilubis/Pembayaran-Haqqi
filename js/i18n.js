@@ -37,7 +37,7 @@ const I18N = {
   note:["Catatan","Note","Catatan","备注"],
   light:["Gunakan mode terang","Use light mode","Guna mod cerah","切换到浅色模式"],
   dark:["Gunakan mode gelap","Use dark mode","Guna mod gelap","切换到深色模式"],
-  footer:["Pastikan nama penerima sesuai sebelum menyelesaikan transfer.","Check the recipient name before completing your transfer.","Pastikan nama penerima betul sebelum melengkapkan pindahan.","完成转账前，请核对收款人姓名。"]
+  footer:["Pastikan nama penerima sesuai sebelum menyelesaikan transfer. Segala transaksi ke rekening atau nomor selain atas nama pemilik yang tertera bukan tanggung jawab kami.","Please ensure the recipient's name matches before completing your transfer. Any transaction sent to an account or number other than the stated owner's name is not our responsibility.","Sila pastikan nama penerima sepadan sebelum melengkapkan pindahan. Sebarang transaksi ke akaun atau nombor selain atas nama pemilik yang tertera bukanlah tanggungjawab kami.","完成转账前请务必核对收款人姓名。转入非页面所示收款人名下账号或号码的任何交易，本店概不负责。"]
 };
 const LANGS = ["id","en","ms","zh"];
 
