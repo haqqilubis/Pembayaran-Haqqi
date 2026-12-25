@@ -40,7 +40,10 @@
     qris: "empty"   // empty | loading | ok | error
   };
 
-  const t = key => I18N[key][LANGS.indexOf(state.lang)];
+  const t = key => {
+    const row = I18N[key];
+    return row ? (row[LANGS.indexOf(state.lang)] ?? row[0]) : key;
+  };
   const tx = v => v && typeof v === "object" ? v[state.lang] || v.id : v || "";
 
   function applyLang() {
