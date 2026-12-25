@@ -16,7 +16,7 @@ const PAYMENT_CONFIG = {
     { id: "mandiri", label: "Mandiri", name: "Bank Mandiri", shortCode: "MDR", logo: "assets/logo-mandiri.png", accentColor: "#003d79", accountNumber: "1050023687381", accountNumberDisplay: "10500 2368 7381", accountHolder: ACCOUNT_HOLDER, note: "" },
     { id: "bri", label: "BRI", name: "Bank Rakyat Indonesia (BRI)", shortCode: "BRI", logo: "assets/logo-bri.webp", accentColor: "#00529c", accountNumber: "026601089626500", accountNumberDisplay: "0266 01 089626 50 0", accountHolder: ACCOUNT_HOLDER, note: "" },
     { id: "jago", label: "Bank Jago", name: "Bank Jago / Jago Syariah", shortCode: "JGO", logo: "assets/logo-jago.png", accentColor: "#f59e0b", accountNumber: "501121960058", accountNumberDisplay: "5011 2196 0058", accountHolder: ACCOUNT_HOLDER, note: "" },
-    { id: "blu", label: "Blu By / BCA Digital", name: "Blu / BCA Digital", shortCode: "BLU", logo: "assets/logo-bca-digital.png", accentColor: "#0060af", accountNumber: "002464483659", accountNumberDisplay: "0024 6448 3659", accountHolder: ACCOUNT_HOLDER, note: "" }
+    { id: "blu", label: "Blu By / BCA Digital", name: "Blu By / BCA Digital", shortCode: "BLU", logo: "assets/logo-bca-digital.png", accentColor: "#0060af", accountNumber: "002464483659", accountNumberDisplay: "0024 6448 3659", accountHolder: ACCOUNT_HOLDER, note: "" }
   ],
   // E-Wallet disatukan dalam 1 nomor tujuan
   ewallets: [
