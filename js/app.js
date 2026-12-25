@@ -437,7 +437,6 @@
   const gate = $("gate"), wrap = document.querySelector(".wrap"), gateClose = $("gateClose");
   function openGate(canDismiss) {
     gateClose.hidden = !canDismiss;
-    $("gateTitle").textContent = canDismiss ? t("chooseLang") : "Pilih bahasa / Choose language";
     gate.classList.remove("closing");
     gate.hidden = false;
     wrap.inert = true;
