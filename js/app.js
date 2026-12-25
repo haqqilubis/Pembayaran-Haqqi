@@ -236,8 +236,19 @@
       v.name.textContent = p.name;
       v.number.textContent = p[g.show] || p[g.raw];
       v.holder.textContent = p.accountHolder;
-      v.memo.textContent = tx(p.note);
-      v.memo.hidden = !v.memo.textContent;
+      const memoText = tx(p.note);
+      v.memo.replaceChildren();
+      if (memoText) {
+        v.memo.append(memoText);
+        if (p.noteLink && /^https?:\/\//i.test(p.noteLink.url)) {
+          const link = el("a", "detail-memo-link", tx(p.noteLink.label));
+          link.href = p.noteLink.url;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          v.memo.append(" ", link);
+        }
+      }
+      v.memo.hidden = !memoText;
       v.copy.copyValue = String(p[g.raw]).replace(/\D/g, "");
       v.copy.sourceEl = v.number;
       v.copy.setAttribute("aria-label", t("copy") + " " + t(tab === "bank" ? "accNo" : "phone") + " " + p.name);

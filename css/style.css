@@ -153,7 +153,8 @@ footer{margin:0;padding:16px 32px 24px}
 .detail-logos{display:flex;flex-wrap:nowrap;align-items:center;gap:12px;padding:8px 12px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;flex:none;max-width:100%}
 .detail-logo{height:24px;max-width:110px;width:auto;object-fit:contain;display:block}
 .detail-logo[alt="GoPay"]{height:34px}
-.detail-memo{margin-top:8px}
+.detail-memo{margin-top:10px;line-height:1.45}
+.detail-memo-link{color:var(--accent);font-weight:700;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
 .number{margin:0 0 12px}
 .qris-head{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:4px}
 .qris-brand{height:26px;width:auto;object-fit:contain;display:block}
