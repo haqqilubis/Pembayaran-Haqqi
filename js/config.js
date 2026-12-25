@@ -1,0 +1,71 @@
+/* =========================================================
+   KONFIGURASI: cukup ubah bagian ini.
+   ========================================================= */
+// Teks bisa berupa string biasa atau per bahasa: { id, en, ms, zh }
+const ACCOUNT_HOLDER = "TAFAZZUL HAQQI LUBIS";
+
+const PAYMENT_CONFIG = {
+  businessName: "Fotokopi Haqqineering",
+  tagline: { id:"Halaman Pembayaran Resmi", en:"Official Payment Page", ms:"Halaman Pembayaran Rasmi", zh:"官方付款页面" },
+  monogram: "FH",
+  defaultTab: 'bank',   // 'bank' | 'ewallet' | 'qris' | null
+  whatsappNumber: "",   // contoh format: "628xxxxxxxxxx"; kosong = tombol disembunyikan
+
+  // accountNumber = angka mentah (yang disalin); accountNumberDisplay = tampilan
+  banks: [
+    { id:"mandiri", label:"Mandiri", name:"Bank Mandiri", shortCode:"MDR", logo:"assets/logo-mandiri.png", accentColor:"#003d79", accountNumber:"1050023687381", accountNumberDisplay:"10500 2368 7381", accountHolder:ACCOUNT_HOLDER, note:"" },
+    { id:"bri", label:"BRI", name:"Bank Rakyat Indonesia (BRI)", shortCode:"BRI", logo:"assets/logo-bri.webp", accentColor:"#00529c", accountNumber:"026601089626500", accountNumberDisplay:"0266 01 089626 50 0", accountHolder:ACCOUNT_HOLDER, note:"" },
+    { id:"jago", label:"Bank Jago", name:"Bank Jago / Jago Syariah", shortCode:"JGO", logo:"assets/logo-jago.png", accentColor:"#f59e0b", accountNumber:"501121960058", accountNumberDisplay:"5011 2196 0058", accountHolder:ACCOUNT_HOLDER, note:"" },
+    { id:"blu", label:"Blu / BCA Digital", name:"Blu / BCA Digital", shortCode:"BLU", logo:"assets/logo-bca-digital.png", accentColor:"#0060af", accountNumber:"002464483659", accountNumberDisplay:"0024 6448 3659", accountHolder:ACCOUNT_HOLDER, note:"" }
+  ],
+  // E-Wallet disatukan dalam 1 nomor tujuan
+  ewallets: [
+    {
+      id:"ewallet-all",
+      name:"GoPay, DANA, ShopeePay",
+      shortCode:"EW",
+      logos:[
+        { src:"assets/logo-gopay.png", alt:"GoPay" },
+        { src:"assets/logo-dana.png", alt:"DANA" },
+        { src:"assets/logo-shopeepay.png", alt:"ShopeePay" }
+      ],
+      accentColor:"#0a66b3",
+      phoneNumber:"085262945046",
+      phoneNumberDisplay:"0852 6294 5046",
+      accountHolder:ACCOUNT_HOLDER,
+      note:{ id:"Satu nomor untuk semua E-Wallet (GoPay, DANA, ShopeePay).", en:"One number for all E-Wallets (GoPay, DANA, ShopeePay).", ms:"Satu nombor untuk semua E-Dompet (GoPay, DANA, ShopeePay).", zh:"一个号码适用于所有电子钱包（GoPay、DANA、ShopeePay）。" }
+    }
+  ],
+  qris: {
+    merchantName: "FOTOKOPI HAQQINEERING",
+    logo: "assets/logo-qris.png",
+    items: [
+      {
+        id:"qris-gopay",
+        name:"QRIS GoPay",
+        shortCode:"GP",
+        logo:"assets/logo-gopay.png",
+        accentColor:"#00aed6",
+        merchantName:"FOTOKOPI HAQQINEERING",
+        nmid:"ID1025452539048",
+        imageSrc:"assets/qris-gopay.png",
+        note:{ id:"Scan menggunakan aplikasi mobile banking atau e-wallet yang mendukung QRIS.", en:"Scan with a mobile banking or e-wallet app that supports QRIS.", ms:"Imbas dengan aplikasi perbankan mudah alih atau e-dompet yang menyokong QRIS.", zh:"请使用支持 QRIS 的手机银行或电子钱包应用扫码。" }
+      },
+      {
+        id:"qris-mandiri",
+        name:"QRIS Mandiri",
+        shortCode:"MDR",
+        logo:"assets/logo-mandiri.png",
+        accentColor:"#003d79",
+        merchantName:"FOTOKOPI HAQQINEERING",
+        nmid:"",
+        imageSrc:"assets/qris-mandiri.jpg",
+        note:{ id:"Scan menggunakan aplikasi mobile banking atau e-wallet yang mendukung QRIS.", en:"Scan with a mobile banking or e-wallet app that supports QRIS.", ms:"Imbas dengan aplikasi perbankan mudah alih atau e-dompet yang menyokong QRIS.", zh:"请使用支持 QRIS 的手机银行或电子钱包应用扫码。" }
+      }
+    ],
+    nmid: "",
+    imageSrc: "",
+    note: { id:"Scan menggunakan aplikasi mobile banking atau e-wallet yang mendukung QRIS.", en:"Scan with a mobile banking or e-wallet app that supports QRIS.", ms:"Imbas dengan aplikasi perbankan mudah alih atau e-dompet yang menyokong QRIS.", zh:"请使用支持 QRIS 的手机银行或电子钱包应用扫码。" }
+  }
+};
+

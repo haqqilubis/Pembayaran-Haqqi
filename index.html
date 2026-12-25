@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pembayaran Fotokopi Haqqineering</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+<symbol id="i-bank" viewBox="0 0 24 24"><path d="M3 9l9-5 9 5H3zM5 12v6M10 12v6M14 12v6M19 12v6M3 21h18"/></symbol>
+<symbol id="i-wallet" viewBox="0 0 24 24"><path d="M3 7a2 2 0 012-2h13v3M3 7v11a2 2 0 002 2h15V8H5a2 2 0 01-2-1zM16 14h.01"/></symbol>
+<symbol id="i-qr" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2M20 14v6h-6M20 14h-.01"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><path d="M9 9h11v11H9zM5 15H4V4h11v1"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v12M7 11l5 5 5-5M4 21h16"/></symbol>
+<symbol id="i-zoom" viewBox="0 0 24 24"><path d="M17 11a6 6 0 11-12 0 6 6 0 0112 0zM16 16l5 5M8 11h6M11 8v6"/></symbol>
+<symbol id="i-wa" viewBox="0 0 24 24"><path d="M3 21l1.6-4.8A9 9 0 118 19.500L3 21zM9 8c0 4 3 7 7 7l1-2-3-1-1 1c-1-.5-2-1.500-2.500-2.500l1-1-1-2.500z"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><path d="M21 12a9 9 0 11-18 0 9 9 0 0118 0zM12 11v5M12 8h.01"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><path d="M16 12a4 4 0 11-8 0 4 4 0 018 0zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.500 1.500M17.500 17.500L19 19M19 5l-1.500 1.500M6.500 17.500L5 19"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.500A8.500 8.500 0 019.500 4a8.500 8.500 0 1010.500 10.500z"/></symbol>
+</svg>
+
+<div class="wrap">
+<aside class="art" aria-hidden="true"><svg viewBox="0 0 800 900" preserveAspectRatio="xMidYMid meet"><defs><pattern id="ht" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="2.5" fill="#fff" fill-opacity=".16"/></pattern></defs><rect x="-1200" y="-200" width="3200" height="1300" fill="url(#ht)"/><circle cx="90" cy="130" r="190" fill="#f0479a" opacity=".5"/><circle cx="730" cy="780" r="230" fill="#22c1e8" opacity=".45"/><circle cx="700" cy="150" r="90" fill="#ffd429" opacity=".9"/><g class="float"><g transform="translate(350 480) rotate(-13)"><rect x="-150" y="-200" width="300" height="400" rx="6" fill="#8f95f0"/></g><g transform="translate(385 465) rotate(-5)"><rect x="-150" y="-200" width="300" height="400" rx="6" fill="#dfe2ff"/></g><g transform="translate(420 450) rotate(6)"><rect x="-150" y="-200" width="300" height="400" rx="6" fill="#fff"/><rect x="-112" y="-164" width="224" height="180" rx="4" fill="#fdf1c7"/><g style="mix-blend-mode:multiply"><circle cx="-30" cy="-100" r="56" fill="#22c1e8"/><circle cx="34" cy="-92" r="56" fill="#f0479a"/><circle cx="2" cy="-48" r="56" fill="#ffd429"/></g><rect x="-112" y="40" width="224" height="10" rx="5" fill="#c7cbe8"/><rect x="-112" y="68" width="190" height="10" rx="5" fill="#c7cbe8"/><rect x="-112" y="96" width="210" height="10" rx="5" fill="#c7cbe8"/><rect x="-112" y="124" width="140" height="10" rx="5" fill="#c7cbe8"/></g></g><rect class="scan" x="140" y="200" width="520" height="4" rx="2" fill="#7df3ff"/><g transform="translate(120 780)" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2"><circle r="16"/><path d="M-28 0H28M0-28V28"/></g><g transform="translate(680 330)" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2"><circle r="16"/><path d="M-28 0H28M0-28V28"/></g><rect x="300" y="780" width="40" height="40" rx="4" fill="#22c1e8"/><rect x="352" y="780" width="40" height="40" rx="4" fill="#f0479a"/><rect x="404" y="780" width="40" height="40" rx="4" fill="#ffd429"/><rect x="456" y="780" width="40" height="40" rx="4" fill="#101334"/></svg></aside>
+<main class="sheet">
+  <header>
+    <div class="mono-logo" id="monogram" aria-hidden="true"></div>
+    <div><h1 id="bizName"></h1><p class="muted" id="tagline"></p></div>
+    <div class="ctrl">
+      <button type="button" id="lang" aria-haspopup="dialog"></button>
+      <button class="icon-btn" id="themeBtn" data-action="theme" type="button"><svg aria-hidden="true"><use href="#i-moon"/></svg></button>
+    </div>
+  </header>
+
+  <div class="cols"><div class="side">
+  <section class="bill" id="bill" hidden>
+    <span class="muted" data-i18n="total"></span>
+    <strong id="billAmount"></strong>
+    <p id="billNote"></p>
+    <button type="button" class="copy" data-action="copy" id="billCopy"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-label="copyAmount"></span></button>
+  </section>
+
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" id="tab-bank" aria-controls="panel-bank" data-action="tab" data-tab="bank"><svg aria-hidden="true"><use href="#i-bank"/></svg><span data-i18n="bank"></span></button>
+    <button type="button" role="tab" id="tab-ewallet" aria-controls="panel-ewallet" data-action="tab" data-tab="ewallet"><svg aria-hidden="true"><use href="#i-wallet"/></svg>E-Wallet</button>
+    <button type="button" role="tab" id="tab-qris" aria-controls="panel-qris" data-action="tab" data-tab="qris"><svg aria-hidden="true"><use href="#i-qr"/></svg>QRIS</button>
+  </div>
+    <ol class="steps">
+    <li data-i18n="s1"></li><li data-i18n="s2"></li><li data-i18n="s3"></li>
+  </ol>
+  </div><div class="content">
+  <p class="muted center" id="hint" style="padding-top:16px" data-i18n="hint"></p>
+
+  <div class="panel" role="tabpanel" id="panel-bank" aria-labelledby="tab-bank" hidden></div>
+  <div class="panel" role="tabpanel" id="panel-ewallet" aria-labelledby="tab-ewallet" hidden></div>
+
+  <div class="panel center" role="tabpanel" id="panel-qris" aria-labelledby="tab-qris" hidden>
+    <div class="providers qris-providers" id="qrisProviders" role="group" hidden></div>
+    <div class="qris-head">
+      <img class="qris-brand" id="qrisBrand" alt="QRIS" hidden>
+      <h2 id="merchant"></h2>
+    </div>
+    <div class="qr-frame" id="qrFrame" hidden><img id="qrImg" alt=""></div>
+    <div class="fallback" id="qrFallback"><svg aria-hidden="true"><use href="#i-qr"/></svg><p id="qrMsg" role="status"></p></div>
+    <p class="muted" id="qrNote"></p>
+    <div class="actions">
+      <button type="button" data-action="zoom" id="zoomBtn"><svg aria-hidden="true"><use href="#i-zoom"/></svg><span data-i18n="zoom"></span></button>
+      <button type="button" class="primary" data-action="download" id="dlBtn"><svg aria-hidden="true"><use href="#i-down"/></svg><span data-i18n="save"></span></button>
+    </div>
+    <div id="nmidRow" hidden>
+      <p class="muted">NMID: <span id="nmid"></span></p>
+      <button type="button" class="copy" data-action="copy" id="nmidCopy"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-label="copyNmid"></span></button>
+    </div>
+  </div>
+
+  <a class="btn" id="wa" target="_blank" rel="noopener noreferrer" hidden><svg aria-hidden="true"><use href="#i-wa"/></svg><span data-i18n="wa"></span></a>
+  </div></div>
+</main>
+<footer><svg aria-hidden="true"><use href="#i-info"/></svg><p data-i18n="footer"></p></footer>
+<noscript><p>Aktifkan JavaScript untuk melihat informasi pembayaran.</p></noscript>
+</div>
+
+<div id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+  <div class="modal-box">
+    <h2 id="modalTitle" data-i18n="scan"></h2>
+    <div class="qr-frame"><img id="modalImg" alt="QRIS"></div>
+    <p class="muted" style="margin-bottom:12px" data-i18n="hold"></p>
+    <button type="button" data-action="close" id="closeBtn" data-i18n="close"></button>
+  </div>
+</div>
+<div id="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle" hidden>
+  <div class="modal-box gate-box">
+    <button type="button" class="gate-close" id="gateClose" aria-label="Tutup" hidden>&times;</button>
+    <div class="mono-logo" aria-hidden="true" style="margin:0 auto 12px">FH</div>
+    <h2 id="gateTitle">Pilih bahasa / Choose language</h2>
+    <p class="muted">Pilih sekali, akan diingat otomatis.</p>
+    <div class="gate-list">
+      <button type="button" data-pick="id" lang="id" aria-pressed="false"><span class="lang-code">ID</span><span>Bahasa Indonesia</span></button>
+      <button type="button" data-pick="en" lang="en" aria-pressed="false"><span class="lang-code">EN</span><span>English</span></button>
+      <button type="button" data-pick="ms" lang="ms" aria-pressed="false"><span class="lang-code">MY</span><span>Bahasa Melayu</span></button>
+      <button type="button" data-pick="zh" lang="zh-CN" aria-pressed="false"><span class="lang-code">ZH</span><span>中文</span></button>
+    </div>
+  </div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/config.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

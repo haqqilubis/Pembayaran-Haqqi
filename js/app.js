@@ -1,0 +1,489 @@
+(function () {
+  "use strict";
+  const C = PAYMENT_CONFIG, Q = C.qris || {};
+  const TABS = ["bank", "ewallet", "qris"];
+  const GROUPS = {
+    bank:    { list: C.banks || [],    raw: "accountNumber", show: "accountNumberDisplay", label: "Nomor rekening", method: "Transfer Bank" },
+    ewallet: { list: C.ewallets || [], raw: "phoneNumber",   show: "phoneNumberDisplay",   label: "Nomor tujuan",   method: "E-Wallet" }
+  };
+  const $ = id => document.getElementById(id);
+  const timers = new WeakMap();
+  const views = {};
+  let toastTimer, opener = null, downloading = false;
+
+  // localStorage bisa diblokir (incognito / WebView)
+  function store(value, key = "fh-theme") {
+    try {
+      if (value) localStorage.setItem(key, value);
+      return localStorage.getItem(key);
+    } catch (e) { return null; }
+  }
+
+  const qrisItems = Array.isArray(Q.items) && Q.items.length ? Q.items : [{
+    id: "qris-default",
+    name: "QRIS",
+    shortCode: "QR",
+    merchantName: Q.merchantName || C.businessName,
+    nmid: Q.nmid || "",
+    imageSrc: Q.imageSrc || "",
+    note: Q.note || ""
+  }];
+  const currentQris = () => qrisItems.find(q => q.id === state.selectedQrisId) || qrisItems[0];
+
+  // Satu-satunya sumber kebenaran
+  const state = {
+    activeTab: TABS.includes(C.defaultTab) ? C.defaultTab : null,
+    selectedProviderByTab: { bank: GROUPS.bank.list[0]?.id, ewallet: GROUPS.ewallet.list[0]?.id },
+    selectedQrisId: qrisItems[0]?.id,
+    theme: store() === "dark" ? "dark" : "light",
+    lang: [new URLSearchParams(location.search).get("lang"), store(null, "fh-lang")].find(l => LANGS.includes(l)) || "id",
+    qris: "empty"   // empty | loading | ok | error
+  };
+
+  const t = key => I18N[key][LANGS.indexOf(state.lang)];
+  const tx = v => v && typeof v === "object" ? v[state.lang] || v.id : v || "";
+
+  function applyLang() {
+    document.documentElement.lang = state.lang === "zh" ? "zh-CN" : state.lang;
+    document.title = t("title") + " " + C.businessName;
+    document.querySelectorAll("[data-i18n]").forEach(n => n.textContent = t(n.dataset.i18n));
+    $("lang").textContent = ["Indonesia", "English", "Melayu", "中文"][LANGS.indexOf(state.lang)] + " ▾";
+    document.querySelectorAll("[data-label]").forEach(n => resetCopy(n.closest("button")));
+    document.querySelector('[role="tablist"]').setAttribute("aria-label", t("methods"));
+    $("bill").setAttribute("aria-label", t("total"));
+    $("tagline").textContent = tx(C.tagline);
+    $("qrNote").textContent = tx(currentQris().note || Q.note);
+    $("qrisProviders").setAttribute("aria-label", t("choose"));
+    Object.keys(views).forEach(k => {
+      views[k].list.setAttribute("aria-label", t("choose"));
+      views[k].numLabel.textContent = t(k === "bank" ? "accNo" : "phone");
+      views[k].holderLabel.textContent = t("holder");
+    });
+  }
+
+  function el(tag, cls, text) {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text != null) node.textContent = text;
+    return node;
+  }
+  function icon(name) {
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+    const use = document.createElementNS(ns, "use");
+    svg.setAttribute("aria-hidden", "true");
+    use.setAttribute("href", "#i-" + name);
+    svg.appendChild(use);
+    return svg;
+  }
+  const color = c => /^#[0-9a-f]{3,8}$/i.test(c) ? c : "#334155";
+
+  // Parameter tagihan
+  const params = new URLSearchParams(location.search);
+  const rawAmount = (params.get("nominal") ?? params.get("amount") ?? "").trim();
+  const amount = /^\d{1,10}$/.test(rawAmount) && +rawAmount >= 1 && +rawAmount <= 1e9 ? +rawAmount : null;
+  const note = (params.get("catatan") ?? params.get("note") ?? "").replace(/[\u0000-\u001f\u007f\u202a-\u202e]/g, " ").trim().slice(0, 140);
+  const rupiah = n => "Rp" + n.toLocaleString("id-ID");
+
+  // Kerangka panel dibuat sekali, lalu hanya teksnya yang diperbarui (tanpa kedip/duplikasi)
+  function logoImg(src, alt, cls) {
+    const img = el("img", cls);
+    img.src = src;
+    img.alt = alt || "";
+    img.loading = "eager";
+    img.decoding = "async";
+    return img;
+  }
+  function build(tab) {
+    const g = GROUPS[tab], panel = $("panel-" + tab);
+    if (!g.list.length) { panel.appendChild(Object.assign(el("p", "muted"), { textContent: t("none") })); return; }
+    const list = el("div", "providers");
+    list.setAttribute("role", "group");
+    const buttons = g.list.map(p => {
+      const b = el("button");
+      b.type = "button";
+      Object.assign(b.dataset, { action: "provider", tab: tab, id: p.id });
+      if (p.logo) {
+        const badge = el("span", "badge badge-logo");
+        badge.appendChild(logoImg(p.logo, p.name, "provider-logo"));
+        b.append(badge, el("span", "provider-name", p.label || p.name));
+      } else {
+        const badge = el("span", "badge", p.shortCode);
+        badge.style.setProperty("--p", color(p.accentColor));
+        b.append(badge, el("span", "provider-name", p.label || p.name));
+      }
+      list.appendChild(b);
+      return b;
+    });
+    if (g.list.length === 1) list.hidden = true;
+    const card = el("div", "detail"), info = el("div");
+    info.setAttribute("aria-live", "polite");
+    const head = el("div", "detail-head");
+    const headText = el("div", "detail-head-text");
+    const logoWrap = el("div", "detail-logos");
+    const name = el("h2"), number = el("span", "number"), holder = el("b"), memo = el("p", "muted detail-memo");
+    const numLabel = el("p", "muted"), holderLabel = el("span", "muted");
+    headText.append(name, numLabel);
+    head.append(headText, logoWrap);
+    info.append(head, number);
+    const copy = el("button", "primary copy");
+    copy.type = "button";
+    copy.dataset.action = "copy";
+    const label = el("span");
+    label.dataset.label = "copy";
+    copy.append(icon("copy"), label);
+    const who = el("div", "holder");
+    who.append(holderLabel, holder);
+    card.append(info, who, copy, memo);
+    panel.append(list, card);
+    views[tab] = { list, numLabel, holderLabel, buttons, card, logoWrap, name, number, holder, memo, copy, key: null };
+  }
+  function buildQris() {
+    const box = $("qrisProviders");
+    if (qrisItems.length <= 1) { box.hidden = true; return; }
+    box.hidden = false;
+    qrisItems.forEach(q => {
+      const b = el("button");
+      b.type = "button";
+      Object.assign(b.dataset, { action: "qris", id: q.id });
+      if (q.logo) {
+        const badge = el("span", "badge badge-logo");
+        badge.appendChild(logoImg(q.logo, q.name, "provider-logo"));
+        b.append(badge, el("span", "provider-name", q.name));
+      } else {
+        const badge = el("span", "badge", q.shortCode || "QR");
+        badge.style.setProperty("--p", color(q.accentColor));
+        b.append(badge, el("span", "provider-name", q.name));
+      }
+      box.appendChild(b);
+    });
+  }
+  function applyQris(force) {
+    const q = currentQris(), img = $("qrImg");
+    $("merchant").textContent = q.merchantName || Q.merchantName || C.businessName;
+    $("qrNote").textContent = tx(q.note || Q.note);
+    if (q.nmid) {
+      $("nmidRow").hidden = false;
+      $("nmid").textContent = q.nmid;
+      $("nmidCopy").copyValue = String(q.nmid).trim();
+      $("nmidCopy").sourceEl = $("nmid");
+      resetCopy($("nmidCopy"));
+    } else {
+      $("nmidRow").hidden = true;
+    }
+    const src = String(q.imageSrc || "").trim();
+    img.alt = "Kode " + (q.name || "QRIS") + " " + (q.merchantName || Q.merchantName || C.businessName);
+    if (!force && img.dataset.src === src) return;
+    img.dataset.src = src;
+    if (!src) {
+      state.qris = "empty";
+      img.removeAttribute("src");
+      return;
+    }
+    state.qris = "loading";
+    img.onload = () => { if (img.dataset.src === src) { state.qris = "ok"; render(); } };
+    img.onerror = () => { if (img.dataset.src === src) { state.qris = "error"; render(); } };
+    img.src = src;
+    if (img.complete && img.naturalWidth > 0) state.qris = "ok";
+  }
+
+  const current = tab => GROUPS[tab].list.find(p => p.id === state.selectedProviderByTab[tab]) || GROUPS[tab].list[0];
+
+  function render() {
+    document.documentElement.dataset.theme = state.theme;
+    $("themeBtn").setAttribute("aria-label", t(state.theme === "dark" ? "light" : "dark"));
+    $("themeBtn").querySelector("use").setAttribute("href", state.theme === "dark" ? "#i-sun" : "#i-moon");
+    TABS.forEach((t, i) => {
+      const on = state.activeTab === t, tabEl = $("tab-" + t);
+      tabEl.setAttribute("aria-selected", String(on));
+      tabEl.tabIndex = on || (!state.activeTab && i === 0) ? 0 : -1;
+      $("panel-" + t).hidden = !on;
+    });
+    $("hint").hidden = !!state.activeTab;
+    // Langkah aktif: 1 pilih metode, 2 salin/scan, 3 bayar
+    const step = !state.activeTab ? 0 : state.used === usedKey() ? 2 : 1;
+    document.querySelectorAll(".steps li").forEach((li, i) => {
+      li.classList.toggle("ok", i < step);
+      if (i === step) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current");
+    });
+    const tabs = document.querySelector(".tabs");
+    tabs.classList.toggle("none", !state.activeTab);
+    tabs.style.setProperty("--i", Math.max(0, TABS.indexOf(state.activeTab)));
+
+    Object.keys(views).forEach(tab => {
+      const v = views[tab], g = GROUPS[tab], p = current(tab);
+      v.buttons.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.id === p.id)));
+      const key = p.id + "|" + state.lang;
+      if (v.key === key) return;
+      if (v.key && v.key.split("|")[0] !== p.id) {
+        v.card.classList.remove("swap");
+        void v.card.offsetWidth;   // ulangi animasi
+        v.card.classList.add("swap");
+      }
+      v.key = key;
+      resetCopy(v.copy);
+      v.card.style.setProperty("--p", color(p.accentColor));
+      if (Array.isArray(p.logos) && p.logos.length) {
+        v.logoWrap.replaceChildren(...p.logos.map(l => logoImg(l.src, l.alt, "detail-logo")));
+        v.logoWrap.hidden = false;
+      } else if (p.logo) {
+        v.logoWrap.replaceChildren(logoImg(p.logo, p.name, "detail-logo"));
+        v.logoWrap.hidden = false;
+      } else {
+        v.logoWrap.replaceChildren();
+        v.logoWrap.hidden = true;
+      }
+      v.name.textContent = p.name;
+      v.number.textContent = p[g.show] || p[g.raw];
+      v.holder.textContent = p.accountHolder;
+      v.memo.textContent = tx(p.note);
+      v.memo.hidden = !v.memo.textContent;
+      v.copy.copyValue = String(p[g.raw]).replace(/\D/g, "");
+      v.copy.sourceEl = v.number;
+      v.copy.setAttribute("aria-label", t("copy") + " " + t(tab === "bank" ? "accNo" : "phone") + " " + p.name);
+    });
+
+    $("qrisProviders").querySelectorAll("button").forEach(b => {
+      b.setAttribute("aria-pressed", String(b.dataset.id === currentQris().id));
+    });
+    const ok = state.qris === "ok";
+    $("qrFrame").hidden = !ok;
+    $("qrFallback").hidden = ok;
+    $("zoomBtn").disabled = $("dlBtn").disabled = !ok;
+    $("qrMsg").textContent = ok ? "" : t(state.qris);
+    renderWhatsApp();
+  }
+
+  function usedKey() {
+    const tab = state.activeTab;
+    return GROUPS[tab] ? tab + "|" + (current(tab) || {}).id : tab + "|" + (currentQris() || {}).id;
+  }
+  window.addEventListener("click", e => {
+    if (!e.target.closest(".detail .copy, #dlBtn")) return;
+    state.used = usedKey();
+    render();
+  });
+  function renderWhatsApp() {
+    const wa = $("wa"), num = String(C.whatsappNumber || "").trim(), tab = state.activeTab;
+    wa.hidden = !/^62\d{7,15}$/.test(num) || !tab;
+    if (wa.hidden) { wa.removeAttribute("href"); return; }
+    const p = GROUPS[tab] && current(tab);
+    const lines = [t("hello") + C.businessName, t("method") + ": " + (GROUPS[tab] ? t(tab) : "QRIS")];
+    if (p) lines.push(t("provider") + ": " + p.name);
+    else if (tab === "qris" && currentQris().name) lines.push(t("provider") + ": " + currentQris().name);
+    if (amount) lines.push(t("amount") + ": " + rupiah(amount));
+    if (note) lines.push(t("note") + ": " + note);
+    wa.href = "https://wa.me/" + num + "?text=" + encodeURIComponent(lines.join("\n"));
+  }
+
+  function toast(message) {
+    clearTimeout(toastTimer);
+    $("toast").textContent = message;
+    $("toast").classList.add("show");
+    toastTimer = setTimeout(() => $("toast").classList.remove("show"), 3500);
+  }
+
+  /* ---------- Salin ---------- */
+  function resetCopy(btn) {
+    clearTimeout(timers.get(btn));
+    const label = btn.querySelector("[data-label]");
+    label.textContent = t(label.dataset.label);
+    btn.classList.remove("done");
+    btn.querySelector("use").setAttribute("href", "#i-copy");
+  }
+  function legacyCopy(text) {
+    const previous = document.activeElement;
+    const area = el("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.cssText = "position:fixed;top:0;left:-9999px;font-size:16px";
+    document.body.appendChild(area);
+    let ok = false;
+    try {
+      area.focus({ preventScroll: true });
+      area.select();
+      area.setSelectionRange(0, 999999);
+      ok = document.execCommand("copy");
+    } catch (e) { ok = false; }
+    area.remove();
+    if (previous && previous.focus) previous.focus({ preventScroll: true });
+    return ok;
+  }
+  async function copy(btn) {
+    const value = btn.copyValue;
+    if (!value) return;
+    let ok = false;
+    if (window.isSecureContext && navigator.clipboard) {
+      try { await navigator.clipboard.writeText(value); ok = true; }
+      catch (e) { ok = legacyCopy(value); }
+    } else ok = legacyCopy(value);
+
+    if (btn.copyValue !== value) return;   // penyedia sudah berganti
+    resetCopy(btn);
+    if (ok) {
+      btn.querySelector("[data-label]").textContent = t("copied");
+      btn.querySelector("use").setAttribute("href", "#i-check");
+      btn.classList.add("done");
+      timers.set(btn, setTimeout(() => resetCopy(btn), 2000));
+      toast(t("copiedToast") + value);
+    } else {
+      const range = document.createRange(), sel = window.getSelection();
+      range.selectNodeContents(btn.sourceEl);
+      sel.removeAllRanges();
+      sel.addRange(range);
+      toast(t("copyFail"));
+    }
+  }
+
+  /* ---------- QRIS ---------- */
+  function openZoom(trigger) {
+    if (state.qris !== "ok") return;
+    opener = trigger;
+    $("modalImg").src = $("qrImg").src;
+    $("modal").hidden = false;
+    document.body.style.overflow = "hidden";
+    $("closeBtn").focus();
+  }
+  function closeZoom() {
+    $("modal").hidden = true;
+    document.body.style.overflow = "";
+    if (opener) opener.focus();
+  }
+  async function download(trigger) {
+    if (downloading || state.qris !== "ok") return;
+    const manual = () => { openZoom(trigger); toast(t("hold")); };
+    // WebView in-app sering mengabaikan unduhan tanpa pesan error
+    if (/FBAN|FBAV|Instagram|WhatsApp|Telegram|Line\/|; wv\)/i.test(navigator.userAgent)) return manual();
+    downloading = true;
+    try {
+      const res = await fetch($("qrImg").src);
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const blob = await res.blob();
+      if (!blob.type.startsWith("image/")) throw new Error("Bukan gambar");
+      const url = URL.createObjectURL(blob), a = el("a");
+      a.href = url;
+      const qName = (currentQris().name || "QRIS").replace(/[^a-zA-Z0-9]+/g, "-");
+      a.download = qName + "-Fotokopi-Haqqineering." + blob.type.split("/")[1].split("+")[0].replace("jpeg", "jpg");
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+      toast(t("dl"));
+    } catch (e) { manual(); }
+    finally { downloading = false; }
+  }
+
+  /* ---------- Event (delegasi, dipasang sekali) ---------- */
+  function setTab(tab) {
+    state.activeTab = tab;
+    try { history.replaceState(null, "", "#" + tab); } catch (e) {}
+    render();
+  }
+  document.addEventListener("click", e => {
+    if (e.target === $("modal")) return closeZoom();
+    const btn = e.target.closest("[data-action]");
+    if (!btn) return;
+    const { action, tab, id } = btn.dataset;
+    if (action === "tab") setTab(tab);
+    else if (action === "provider") { state.selectedProviderByTab[tab] = id; render(); }
+    else if (action === "qris") { state.selectedQrisId = id; applyQris(false); render(); }
+    else if (action === "copy") copy(btn);
+    else if (action === "theme") { state.theme = state.theme === "dark" ? "light" : "dark"; store(state.theme); render(); }
+    else if (action === "zoom") openZoom(btn);
+    else if (action === "download") download(btn);
+    else if (action === "close") closeZoom();
+  });
+  $("lang").addEventListener("change", e => {
+    state.lang = e.target.value;
+    store(state.lang, "fh-lang");
+    applyLang();
+    render();
+  });
+  document.addEventListener("keydown", e => {
+    if (!$("modal").hidden) {
+      if (e.key === "Escape") closeZoom();
+      if (e.key === "Tab") { e.preventDefault(); $("closeBtn").focus(); }
+      return;
+    }
+    if (!e.target.matches('[role="tab"]')) return;
+    const i = TABS.indexOf(e.target.dataset.tab);
+    const next = { ArrowRight: (i + 1) % 3, ArrowLeft: (i + 2) % 3, ArrowDown: (i + 1) % 3, ArrowUp: (i + 2) % 3, Home: 0, End: 2 }[e.key];
+    if (next === undefined) return;
+    e.preventDefault();
+    setTab(TABS[next]);
+    $("tab-" + TABS[next]).focus();
+  });
+  function readHash() {
+    const h = location.hash.slice(1);
+    if (TABS.includes(h)) state.activeTab = h;
+  }
+  window.addEventListener("hashchange", () => { readHash(); render(); });
+
+  /* ---------- Inisialisasi ---------- */
+  $("monogram").textContent = C.monogram;
+  $("bizName").textContent = C.businessName;
+  
+  $("merchant").textContent = Q.merchantName || C.businessName;
+  
+  if (amount) {
+    $("bill").hidden = false;
+    $("billAmount").textContent = rupiah(amount);
+    $("billNote").textContent = note;
+    $("billCopy").copyValue = String(amount);
+    $("billCopy").sourceEl = $("billAmount");
+  }
+  if (Q.logo) {
+    $("qrisBrand").src = Q.logo;
+    $("qrisBrand").hidden = false;
+  }
+  build("bank");
+  build("ewallet");
+  buildQris();
+  applyQris(true);
+  readHash();
+  applyLang();
+  render();
+
+  // Popup pilih bahasa: muncul otomatis hanya saat kunjungan pertama.
+  // Klik bahasa = langsung simpan & masuk (tanpa langkah Lanjutkan yang memperlambat).
+  const gate = $("gate"), wrap = document.querySelector(".wrap"), gateClose = $("gateClose");
+  function openGate(canDismiss) {
+    gateClose.hidden = !canDismiss;
+    gate.classList.remove("closing");
+    gate.hidden = false;
+    wrap.inert = true;
+    gate.querySelectorAll("[data-pick]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.pick === state.lang)));
+    const focusTarget = gate.querySelector('[data-pick="' + state.lang + '"]') || gate.querySelector("[data-pick]");
+    if (focusTarget) focusTarget.focus();
+  }
+  function closeGate(focusLang) {
+    if (gate.hidden) return;
+    gate.classList.add("closing");
+    wrap.inert = false;
+    setTimeout(() => {
+      gate.hidden = true;
+      gate.classList.remove("closing");
+      if (focusLang) $("lang").focus();
+    }, 180);
+  }
+  gate.addEventListener("click", e => {
+    if (e.target === gate && !gateClose.hidden) return closeGate(true);
+    const btn = e.target.closest("[data-pick]");
+    if (!btn) return;
+    state.lang = btn.dataset.pick;
+    store(state.lang, "fh-lang");
+    gate.querySelectorAll("[data-pick]").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+    applyLang();
+    render();
+    closeGate(true);
+  });
+  gateClose.addEventListener("click", () => closeGate(true));
+  gate.addEventListener("keydown", e => {
+    if (e.key === "Escape" && !gateClose.hidden) closeGate(true);
+  });
+  // Tombol bahasa di kepala halaman membuka popup yang bisa ditutup kapan saja
+  $("lang").addEventListener("click", () => openGate(true));
+
+  const savedLang = [params.get("lang"), store(null, "fh-lang")].find(l => LANGS.includes(l));
+  if (!savedLang) openGate(false);
+})();
