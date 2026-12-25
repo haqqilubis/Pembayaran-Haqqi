@@ -1,8 +1,5 @@
 // Urutan: Indonesia, English, Melayu, 中文
 const I18N = {
-  s1:["Pilih metode pembayaran","Choose a payment method","Pilih kaedah pembayaran","选择付款方式"],
-  s2:["Periksa nama penerima, lalu salin nomor atau scan QRIS","Check the recipient name, then copy the number or scan QRIS","Semak nama penerima, kemudian salin nombor atau imbas QRIS","核对收款人姓名，然后复制号码或扫描 QRIS"],
-  s3:["Bayar dan simpan bukti pembayaran","Pay and keep your payment receipt","Bayar dan simpan resit pembayaran","完成付款并保存凭证"],
   title:["Pembayaran","Payment","Pembayaran","付款"],
   bank:["Transfer Bank","Bank Transfer","Pindahan Bank","银行转账"],
   ewallet:["E-Wallet","E-Wallet","E-Dompet","电子钱包"],

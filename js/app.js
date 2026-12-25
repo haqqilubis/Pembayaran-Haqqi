@@ -200,12 +200,6 @@
       $("panel-" + t).hidden = !on;
     });
     $("hint").hidden = !!state.activeTab;
-    // Langkah aktif: 1 pilih metode, 2 salin/scan, 3 bayar
-    const step = !state.activeTab ? 0 : state.used === usedKey() ? 2 : 1;
-    document.querySelectorAll(".steps li").forEach((li, i) => {
-      li.classList.toggle("ok", i < step);
-      if (i === step) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current");
-    });
     const tabs = document.querySelector(".tabs");
     tabs.classList.toggle("none", !state.activeTab);
     tabs.style.setProperty("--i", Math.max(0, TABS.indexOf(state.activeTab)));
@@ -254,15 +248,6 @@
     renderWhatsApp();
   }
 
-  function usedKey() {
-    const tab = state.activeTab;
-    return GROUPS[tab] ? tab + "|" + (current(tab) || {}).id : tab + "|" + (currentQris() || {}).id;
-  }
-  window.addEventListener("click", e => {
-    if (!e.target.closest(".detail .copy, #dlBtn")) return;
-    state.used = usedKey();
-    render();
-  });
   function renderWhatsApp() {
     const wa = $("wa"), num = String(C.whatsappNumber || "").trim(), tab = state.activeTab;
     wa.hidden = !/^62\d{7,15}$/.test(num) || !tab;
