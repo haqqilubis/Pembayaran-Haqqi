@@ -52,8 +52,11 @@
     document.querySelector('[role="tablist"]').setAttribute("aria-label", t("methods"));
     $("bill").setAttribute("aria-label", t("total"));
     $("tagline").textContent = tx(C.tagline);
-    $("qrNote").textContent = tx(currentQris().note || Q.note);
+    const q = currentQris();
+    $("qrNote").textContent = tx(q.note || Q.note);
+    $("qrImg").alt = t("qrCode") + " " + (q.name || "QRIS") + " " + (q.merchantName || Q.merchantName || C.businessName);
     $("qrisProviders").setAttribute("aria-label", t("choose"));
+    $("gateClose").setAttribute("aria-label", t("close"));
     Object.keys(views).forEach(k => {
       views[k].list.setAttribute("aria-label", t("choose"));
       views[k].numLabel.textContent = t(k === "bank" ? "accNo" : "phone");
@@ -172,7 +175,7 @@
       $("nmidRow").hidden = true;
     }
     const src = String(q.imageSrc || "").trim();
-    img.alt = "Kode " + (q.name || "QRIS") + " " + (q.merchantName || Q.merchantName || C.businessName);
+    img.alt = t("qrCode") + " " + (q.name || "QRIS") + " " + (q.merchantName || Q.merchantName || C.businessName);
     if (!force && img.dataset.src === src) return;
     img.dataset.src = src;
     if (!src) {
@@ -434,6 +437,7 @@
   const gate = $("gate"), wrap = document.querySelector(".wrap"), gateClose = $("gateClose");
   function openGate(canDismiss) {
     gateClose.hidden = !canDismiss;
+    $("gateTitle").textContent = canDismiss ? t("chooseLang") : "Pilih bahasa / Choose language";
     gate.classList.remove("closing");
     gate.hidden = false;
     wrap.inert = true;
