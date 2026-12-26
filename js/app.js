@@ -116,6 +116,49 @@
     return svg;
   }
   const color = c => /^#[0-9a-f]{3,8}$/i.test(c) ? c : "#334155";
+  function parseHex(hex) {
+    let h = String(hex || "").replace("#", "").trim();
+    if (h.length === 3) h = h.split("").map(x => x + x).join("");
+    if (!/^[0-9a-f]{6}$/i.test(h)) return null;
+    return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+  }
+  function luminance([r, g, b]) {
+    const ch = [r, g, b].map(v => {
+      v /= 255;
+      return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
+  }
+  function mixRgb([r, g, b], target, amount) {
+    return [
+      Math.round(r + (target[0] - r) * amount),
+      Math.round(g + (target[1] - g) * amount),
+      Math.round(b + (target[2] - b) * amount)
+    ];
+  }
+  function toHex([r, g, b]) {
+    return "#" + [r, g, b].map(v => v.toString(16).padStart(2, "0")).join("");
+  }
+  function applyBrandTheme() {
+    const root = document.documentElement.style;
+    const item = state.activeTab === "qris"
+      ? currentQris()
+      : (GROUPS[state.activeTab] ? current(state.activeTab) : null);
+    const rgb = item && item.accentColor ? parseHex(item.accentColor) : null;
+    if (!rgb) {
+      root.removeProperty("--accent");
+      root.removeProperty("--on");
+      root.removeProperty("--tint");
+      return;
+    }
+    const isDark = state.theme === "dark";
+    const accentRgb = isDark && luminance(rgb) < 0.28 ? mixRgb(rgb, [255, 255, 255], 0.42) : rgb;
+    const onColor = luminance(accentRgb) > 0.45 ? "#0f172a" : "#ffffff";
+    const tint = "rgba(" + accentRgb.join(",") + "," + (isDark ? "0.22" : "0.10") + ")";
+    root.setProperty("--accent", toHex(accentRgb));
+    root.setProperty("--on", onColor);
+    root.setProperty("--tint", tint);
+  }
 
   // Parameter tagihan (params sudah dibuat di atas)
   const rawAmount = (params.get("nominal") ?? params.get("amount") ?? "").trim();
@@ -339,6 +382,7 @@
     $("qrFallback").classList.toggle("is-maint", isQMaint);
     $("zoomBtn").disabled = $("dlBtn").disabled = !ok;
     $("qrMsg").textContent = ok ? "" : isQMaint ? (tx(curQ && curQ.maintenanceNote) || t("maintQrisMsg")) : t(state.qris);
+    applyBrandTheme();
     renderWhatsApp();
   }
 

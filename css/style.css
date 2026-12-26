@@ -99,7 +99,7 @@ select{font:inherit;font-size:14px;font-weight:700;min-height:44px;padding:0 8px
 body{background-image:radial-gradient(var(--line) 1px,transparent 1px);background-size:18px 18px}
 .sheet{border-radius:16px;box-shadow:0 18px 40px -24px rgba(15,23,42,.45)}
 .sheet::before,.sheet::after{display:none}
-.sheet header{position:relative;margin:-20px -16px 24px;padding:20px 16px 24px;background:var(--accent);color:var(--on);border-radius:15px 15px 0 0;border-bottom:3px dashed var(--card)}
+.sheet header{position:relative;margin:-20px -16px 24px;padding:20px 16px 24px;background:var(--accent);color:var(--on);border-radius:15px 15px 0 0;border-bottom:3px dashed var(--card);transition:background-color .35s ease,color .35s ease}
 header::before,header::after{content:"";position:absolute;bottom:-12px;width:20px;height:20px;border-radius:50%;background:var(--bg)}
 header::before{left:-11px}header::after{right:-11px}
 header .muted{color:var(--on)}
@@ -173,6 +173,7 @@ footer.ticker{
   display:flex;align-items:center;gap:0;
   background:var(--accent);color:var(--on);
   border-top:2px solid rgba(255,255,255,.22);
+  transition:background-color .35s ease,color .35s ease;
   padding:0 0 env(safe-area-inset-bottom);
   box-shadow:0 -8px 24px -14px rgba(15,23,42,.55);
   overflow:hidden;
