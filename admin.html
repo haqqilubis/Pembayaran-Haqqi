@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap">
-<link rel="stylesheet" href="css/admin.css?v=4">
+<link rel="stylesheet" href="css/admin.css?v=5">
 </head>
 <body>
 <div class="adm-wrap">
@@ -49,7 +49,7 @@
   </div>
 
   <nav class="adm-tabs" role="tablist" aria-label="Menu pengelolaan">
-    <button type="button" role="tab" data-tab="qris" aria-selected="true">QRIS <span class="tab-count" id="cnt-qris"></span></button>
+    <button type="button" role="tab" data-tab="qris" aria-selected="true">QR Payment <span class="tab-count" id="cnt-qris"></span></button>
     <button type="button" role="tab" data-tab="bank" aria-selected="false">Bank <span class="tab-count" id="cnt-bank"></span></button>
     <button type="button" role="tab" data-tab="ewallet" aria-selected="false">E-Wallet <span class="tab-count" id="cnt-ewallet"></span></button>
     <button type="button" role="tab" data-tab="settings" aria-selected="false">Pengaturan</button>
@@ -91,42 +91,74 @@
     </section>
 
     <section class="adm-panel" id="panel-settings" role="tabpanel" hidden>
-      <h2>Pengaturan Umum</h2>
-      <p class="muted" style="margin-bottom:16px">Informasi utama yang tampil di halaman pembayaran pelanggan.</p>
-      <form class="form-grid" id="settingsForm">
-        <label>Nama Usaha
-          <input type="text" id="setBizName" required>
-        </label>
-        <label>Monogram (2 huruf)
-          <input type="text" id="setMonogram" maxlength="4" required>
-        </label>
-        <label>Tab Awal (Default)
-          <select id="setDefaultTab">
-            <option value="bank">Transfer Bank</option>
-            <option value="ewallet">E-Wallet</option>
-            <option value="qris">QRIS</option>
-            <option value="">Tidak ada (pilih manual)</option>
-          </select>
-        </label>
-        <label>Nomor WhatsApp Konfirmasi (kosong = disembunyikan)
-          <input type="text" id="setWa" placeholder="6281234567890" inputmode="numeric">
-        </label>
-        <label class="span-2">Tagline (Bahasa Indonesia)
-          <input type="text" id="setTagId">
-        </label>
-        <label>Tagline (English)
-          <input type="text" id="setTagEn">
-        </label>
-        <label>Tagline (Melayu)
-          <input type="text" id="setTagMs">
-        </label>
-        <label class="span-2">Tagline (中文)
-          <input type="text" id="setTagZh">
-        </label>
-        <label class="span-2">Nama Merchant QRIS Default
-          <input type="text" id="setQrisMerchant">
-        </label>
-        <div class="span-2 form-actions">
+      <div class="panel-top" style="margin-bottom:14px">
+        <div>
+          <h2>Pengaturan Umum</h2>
+          <p class="muted">Informasi utama yang tampil di halaman pembayaran pelanggan.</p>
+        </div>
+      </div>
+      <form class="set-stack" id="settingsForm">
+        <fieldset class="set-group">
+          <legend>Identitas Usaha</legend>
+          <div class="set-grid set-grid-biz">
+            <label>Nama Usaha
+              <input type="text" id="setBizName" required>
+            </label>
+            <label>Monogram
+              <input type="text" id="setMonogram" maxlength="4" placeholder="FH" required>
+            </label>
+            <label class="span-2">Nama Merchant QRIS Default
+              <input type="text" id="setQrisMerchant">
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset class="set-group">
+          <legend>Tampilan &amp; Kontak</legend>
+          <div class="set-grid">
+            <label>Tab Awal (Default)
+              <select id="setDefaultTab">
+                <option value="bank">Transfer Bank</option>
+                <option value="ewallet">E-Wallet</option>
+                <option value="qris">QR Payment</option>
+                <option value="">Tidak ada (pilih manual)</option>
+              </select>
+            </label>
+            <label>Nomor WhatsApp Konfirmasi
+              <input type="text" id="setWa" placeholder="6281234567890" inputmode="numeric">
+              <span class="form-hint">Kosongkan untuk menyembunyikan tombol WhatsApp.</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset class="set-group">
+          <legend>Tagline (7 Bahasa)</legend>
+          <div class="set-grid">
+            <label>Indonesia (ID)
+              <input type="text" id="setTagId">
+            </label>
+            <label>English (EN)
+              <input type="text" id="setTagEn">
+            </label>
+            <label>Melayu (MS)
+              <input type="text" id="setTagMs">
+            </label>
+            <label>中文 (ZH)
+              <input type="text" id="setTagZh">
+            </label>
+            <label>ไทย (TH)
+              <input type="text" id="setTagTh">
+            </label>
+            <label>日本語 (JA)
+              <input type="text" id="setTagJa">
+            </label>
+            <label class="span-2">한국어 (KO)
+              <input type="text" id="setTagKo">
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="form-actions set-actions">
           <button type="submit" class="btn primary">Simpan Pengaturan</button>
         </div>
       </form>
@@ -191,9 +223,9 @@
 
 <div class="adm-toast" id="admToast" role="status" aria-live="polite"></div>
 
-<script src="js/config.js?v=6"></script>
+<script src="js/config.js?v=14"></script>
 <script src="js/supabase-config.js?v=2"></script>
-<script src="js/admin.js?v=5"></script>
+<script src="js/admin.js?v=6"></script>
 </body>
 </html>
 

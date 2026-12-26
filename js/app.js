@@ -71,7 +71,7 @@
     document.documentElement.lang = state.lang === "zh" ? "zh-CN" : state.lang;
     document.title = t("title") + " " + C.businessName;
     document.querySelectorAll("[data-i18n]").forEach(n => n.textContent = t(n.dataset.i18n));
-    $("lang").textContent = ["Indonesia", "English", "Melayu", "中文"][LANGS.indexOf(state.lang)] + " ▾";
+    $("lang").textContent = ["Indonesia", "English", "Melayu", "中文", "ไทย", "日本語", "한국어"][LANGS.indexOf(state.lang)] + " ▾";
     document.querySelectorAll("[data-label]").forEach(n => resetCopy(n.closest("button")));
     document.querySelector('[role="tablist"]').setAttribute("aria-label", t("methods"));
     $("bill").setAttribute("aria-label", t("total"));
@@ -391,7 +391,7 @@
     wa.hidden = !/^62\d{7,15}$/.test(num) || !tab;
     if (wa.hidden) { wa.removeAttribute("href"); return; }
     const p = GROUPS[tab] && current(tab);
-    const lines = [t("hello") + C.businessName, t("method") + ": " + (GROUPS[tab] ? t(tab) : "QRIS")];
+    const lines = [t("hello") + C.businessName, t("method") + ": " + (GROUPS[tab] ? t(tab) : t("qrPayment"))];
     if (p) lines.push(t("provider") + ": " + p.name);
     else if (tab === "qris" && currentQris() && currentQris().name) lines.push(t("provider") + ": " + currentQris().name);
     if (amount) lines.push(t("amount") + ": " + rupiah(amount));

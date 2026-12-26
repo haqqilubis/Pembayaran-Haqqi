@@ -113,7 +113,7 @@ header :focus-visible{outline-color:var(--on)}
 .done svg{animation:pop .35s ease}
 @keyframes pop{50%{transform:scale(1.5)}}
 @media (hover:hover){.providers button:hover,.tabs button:hover,.gate-list button:hover{transform:translateY(-2px);border-color:var(--accent)}}
-@media (min-width:600px){#gate .modal-box{max-width:460px;padding:28px}.gate-list{grid-template-columns:1fr 1fr}}
+@media (min-width:600px){#gate .modal-box{max-width:480px;padding:28px}.gate-list{grid-template-columns:1fr 1fr}.gate-list button:last-child:nth-child(odd){grid-column:1 / -1}}
 @media (min-width:860px){
 .sheet header{margin:-32px -32px 32px;padding:28px 32px}
 #hint{margin-top:0;padding:80px 24px!important}
@@ -219,6 +219,18 @@ footer.ticker:hover .ticker-track,footer.ticker:active .ticker-track{animation-p
 [data-theme="dark"] .qris-brand{filter:invert(1)}
 .qris-providers{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:14px}
 .qris-providers button{justify-content:center}
+.intl-qr{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line);display:grid;gap:10px}
+.intl-qr-label{font-size:12px;font-weight:700;letter-spacing:.01em}
+.intl-qr-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.intl-qr-item{
+  background:#fff;border:1px solid #e2e8f0;border-radius:8px;
+  height:44px;padding:6px 8px;display:flex;align-items:center;justify-content:center;
+}
+.intl-qr-item img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;display:block}
+@media (max-width:420px){
+  .intl-qr-grid{gap:6px}
+  .intl-qr-item{height:40px;padding:5px 6px}
+}
 @media (min-width:1000px){
 .sheet{padding:24px 32px 16px}
 .sheet header{margin:-24px -32px 20px;padding:20px 32px 22px}

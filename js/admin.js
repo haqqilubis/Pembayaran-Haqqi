@@ -327,6 +327,9 @@
     $("setTagEn").value = tag.en || "";
     $("setTagMs").value = tag.ms || "";
     $("setTagZh").value = tag.zh || "";
+    $("setTagTh").value = tag.th || "";
+    $("setTagJa").value = tag.ja || "";
+    $("setTagKo").value = tag.ko || "";
     $("setQrisMerchant").value = cfg.qris.merchantName || "";
   }
 
@@ -697,7 +700,10 @@
       id: $("setTagId").value.trim(),
       en: $("setTagEn").value.trim() || $("setTagId").value.trim(),
       ms: $("setTagMs").value.trim() || $("setTagId").value.trim(),
-      zh: $("setTagZh").value.trim() || $("setTagId").value.trim()
+      zh: $("setTagZh").value.trim() || $("setTagId").value.trim(),
+      th: $("setTagTh").value.trim() || $("setTagId").value.trim(),
+      ja: $("setTagJa").value.trim() || $("setTagId").value.trim(),
+      ko: $("setTagKo").value.trim() || $("setTagId").value.trim()
     };
     cfg.qris.merchantName = $("setQrisMerchant").value.trim() || cfg.businessName;
     saveDraft("Pengaturan umum disimpan");
