@@ -235,8 +235,8 @@ footer.ticker:hover .ticker-track,footer.ticker:active .ticker-track{animation-p
   max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 .intl-qr-country .flag{
-  width:14px;height:9px;flex:none;border-radius:2px;
-  stroke:none;box-shadow:0 0 0 1px rgba(15,23,42,.18);display:block;
+  width:15px;height:10px;flex:none;border-radius:2px;
+  object-fit:cover;box-shadow:0 0 0 1px rgba(15,23,42,.18);display:block;
 }
 @media (min-width:1000px){
   .intl-qr-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
