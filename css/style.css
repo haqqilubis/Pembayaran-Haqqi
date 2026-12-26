@@ -167,7 +167,7 @@ footer{margin:0;padding:16px 32px 24px}
 .preview-banner{position:sticky;top:0;z-index:22;text-align:center;padding:8px 12px;margin:-12px -10px 12px;background:#f59e0b;color:#111827;font-size:12.5px;font-weight:800}
 @media (min-width:1000px){.preview-banner{margin:0;grid-column:1 / -1}}
 /* Ticker disclaimer berjalan di bagian bawah (mobile & desktop) */
-body{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+body{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
 footer.ticker{
   position:fixed;left:0;right:0;bottom:0;z-index:15;margin:0;
   display:flex;align-items:center;gap:0;
@@ -203,9 +203,14 @@ footer.ticker:hover .ticker-track,footer.ticker:active .ticker-track{animation-p
   to{transform:translateX(-50%)}
 }
 @media (min-width:1000px){
-  body{padding-bottom:0}
-  .sheet{padding-bottom:84px}
-  footer.ticker{grid-column:auto;padding:0}
+  body{padding-bottom:0;overflow:hidden}
+  .wrap{height:100vh;height:100dvh;min-height:0;overflow:hidden;grid-template-rows:minmax(0,1fr) auto}
+  .art{grid-column:1;grid-row:1;position:relative;top:auto;height:100%;min-height:0}
+  .sheet{grid-column:2;grid-row:1;height:100%;min-height:0;overflow-y:auto;padding-bottom:28px}
+  footer.ticker{
+    position:relative;left:auto;right:auto;bottom:auto;
+    grid-column:1 / -1;grid-row:2;padding:0;box-shadow:none;
+  }
 }
 @media (prefers-reduced-motion:reduce){
   .ticker-viewport{white-space:normal;padding:8px 12px}
