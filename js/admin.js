@@ -7,7 +7,7 @@
   const $ = id => document.getElementById(id);
   const clone = obj => JSON.parse(JSON.stringify(obj));
 
-  const sbUrl = (typeof SUPABASE_CONFIG !== "undefined" ? String(SUPABASE_CONFIG.url || "").trim().replace(/\/+$/, "") : "");
+  const sbUrl = (typeof SUPABASE_CONFIG !== "undefined" ? String(SUPABASE_CONFIG.url || "").trim().replace(/\/rest\/v1\/?$/i, "").replace(/\/+$/, "") : "");
   const sbKey = (typeof SUPABASE_CONFIG !== "undefined" ? String(SUPABASE_CONFIG.anonKey || "").trim() : "");
   const sbEnabled = Boolean(sbUrl && sbKey && /^https:\/\//i.test(sbUrl));
   let sbSession = null;

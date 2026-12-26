@@ -603,7 +603,7 @@
 
   async function syncFromSupabase() {
     if (isPreview || typeof SUPABASE_CONFIG === "undefined") return;
-    const url = String(SUPABASE_CONFIG.url || "").trim().replace(/\/+$/, "");
+    const url = String(SUPABASE_CONFIG.url || "").trim().replace(/\/rest\/v1\/?$/i, "").replace(/\/+$/, "");
     const key = String(SUPABASE_CONFIG.anonKey || "").trim();
     if (!url || !key || !/^https:\/\//i.test(url)) return;
     try {
