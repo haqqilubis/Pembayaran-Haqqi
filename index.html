@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap">
-<link rel="stylesheet" href="css/style.css?v=16">
+<link rel="stylesheet" href="css/style.css?v=17">
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
@@ -57,6 +57,17 @@
 
   <div class="panel center" role="tabpanel" id="panel-qris" aria-labelledby="tab-qris" hidden>
     <div class="providers qris-providers" id="qrisProviders" role="group" hidden></div>
+    <div class="intl-qr">
+      <p class="muted intl-qr-label" data-i18n="intlQr"></p>
+      <div class="intl-qr-grid">
+        <span class="intl-qr-item" title="DuitNow QR (Malaysia)"><img src="assets/qr-duitnow.png" alt="DuitNow QR" loading="lazy"></span>
+        <span class="intl-qr-item" title="SGQR+ (Singapore)"><img src="assets/qr-sgqr.png" alt="SGQR+" loading="lazy"></span>
+        <span class="intl-qr-item" title="THAI QR PAYMENT (Thailand)"><img src="assets/qr-thaiqr.png" alt="THAI QR PAYMENT" loading="lazy"></span>
+        <span class="intl-qr-item" title="Alipay (China)"><img src="assets/qr-alipay.png" alt="Alipay" loading="lazy"></span>
+        <span class="intl-qr-item" title="KFTC (South Korea)"><img src="assets/qr-kftc.png" alt="KFTC" loading="lazy"></span>
+        <span class="intl-qr-item" title="JPQR Global (Japan)"><img src="assets/qr-jpqr.png" alt="JPQR Global" loading="lazy"></span>
+      </div>
+    </div>
     <div class="qris-head">
       <img class="qris-brand" id="qrisBrand" alt="QRIS" hidden>
       <h2 id="merchant"></h2>
@@ -71,17 +82,6 @@
     <div id="nmidRow" hidden>
       <p class="muted">NMID: <span id="nmid"></span></p>
       <button type="button" class="copy" data-action="copy" id="nmidCopy"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-label="copyNmid"></span></button>
-    </div>
-    <div class="intl-qr">
-      <p class="muted intl-qr-label" data-i18n="intlQr"></p>
-      <div class="intl-qr-grid">
-        <span class="intl-qr-item" title="DuitNow QR (Malaysia)"><img src="assets/qr-duitnow.png" alt="DuitNow QR" loading="lazy"></span>
-        <span class="intl-qr-item" title="SGQR+ (Singapore)"><img src="assets/qr-sgqr.png" alt="SGQR+" loading="lazy"></span>
-        <span class="intl-qr-item" title="THAI QR PAYMENT (Thailand)"><img src="assets/qr-thaiqr.png" alt="THAI QR PAYMENT" loading="lazy"></span>
-        <span class="intl-qr-item" title="Alipay (China)"><img src="assets/qr-alipay.png" alt="Alipay" loading="lazy"></span>
-        <span class="intl-qr-item" title="KFTC (South Korea)"><img src="assets/qr-kftc.png" alt="KFTC" loading="lazy"></span>
-        <span class="intl-qr-item" title="JPQR Global (Japan)"><img src="assets/qr-jpqr.png" alt="JPQR Global" loading="lazy"></span>
-      </div>
     </div>
   </div>
 
