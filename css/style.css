@@ -167,7 +167,7 @@ footer{margin:0;padding:16px 32px 24px}
 .preview-banner{position:sticky;top:0;z-index:22;text-align:center;padding:8px 12px;margin:-12px -10px 12px;background:#f59e0b;color:#111827;font-size:12.5px;font-weight:800}
 @media (min-width:1000px){.preview-banner{margin:0;grid-column:1 / -1}}
 /* Ticker disclaimer berjalan di bagian bawah (mobile & desktop) */
-body{padding-bottom:calc(62px + env(safe-area-inset-bottom))}
+body{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
 footer.ticker{
   position:fixed;left:0;right:0;bottom:0;z-index:15;margin:0;
   display:flex;align-items:center;gap:0;
@@ -204,7 +204,7 @@ footer.ticker:hover .ticker-track,footer.ticker:active .ticker-track{animation-p
 }
 @media (min-width:1000px){
   body{padding-bottom:0}
-  .sheet{padding-bottom:62px}
+  .sheet{padding-bottom:84px}
   footer.ticker{grid-column:auto;padding:0}
 }
 @media (prefers-reduced-motion:reduce){
@@ -224,12 +224,17 @@ footer.ticker:hover .ticker-track,footer.ticker:active .ticker-track{animation-p
 .intl-qr-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .intl-qr-item{
   background:#fff;border:1px solid #e2e8f0;border-radius:8px;
-  height:44px;padding:6px 8px;display:flex;align-items:center;justify-content:center;
+  height:46px;padding:6px 8px;display:flex;align-items:center;justify-content:center;
 }
 .intl-qr-item img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;display:block}
+.intl-qr-item img[src*="duitnow"]{padding:0;transform:scale(1.12)}
+@media (min-width:1000px){
+  .intl-qr-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+  .intl-qr-item{height:40px;padding:5px 6px}
+}
 @media (max-width:420px){
   .intl-qr-grid{gap:6px}
-  .intl-qr-item{height:40px;padding:5px 6px}
+  .intl-qr-item{height:42px;padding:5px 6px}
 }
 @media (min-width:1000px){
 .sheet{padding:24px 32px 16px}
@@ -238,7 +243,7 @@ footer.ticker:hover .ticker-track,footer.ticker:active .ticker-track{animation-p
 }
 /* Penyesuaian khusus tampilan mobile */
 @media (max-width:599px){
-body{padding:calc(12px + env(safe-area-inset-top)) 10px calc(58px + env(safe-area-inset-bottom))}
+body{padding:calc(12px + env(safe-area-inset-top)) 10px calc(74px + env(safe-area-inset-bottom))}
 .sheet{padding:16px 14px;border-radius:14px}
 .sheet header{margin:-16px -14px 16px;padding:16px 14px 18px;gap:10px 12px;border-radius:13px 13px 0 0}
 header .mono-logo{width:44px;height:44px;font-size:16px;border-radius:10px}

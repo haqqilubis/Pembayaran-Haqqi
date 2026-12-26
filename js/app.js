@@ -65,7 +65,25 @@
     const row = I18N[key];
     return row ? (row[LANGS.indexOf(state.lang)] ?? row[0]) : key;
   };
-  const tx = v => v && typeof v === "object" ? v[state.lang] || v.id : v || "";
+  const BASE_CFG = PAYMENT_CONFIG;
+  function findBaseItem(kind, id) {
+    if (!BASE_CFG) return null;
+    if (kind === "qris") return ((BASE_CFG.qris && BASE_CFG.qris.items) || []).find(x => x.id === id) || BASE_CFG.qris || null;
+    const arr = kind === "bank" ? BASE_CFG.banks : BASE_CFG.ewallets;
+    return (arr || []).find(x => x.id === id) || null;
+  }
+  const tx = (v, fallback) => {
+    if (v && typeof v === "object") {
+      if (v[state.lang]) return v[state.lang];
+      if (fallback && typeof fallback === "object" && fallback[state.lang]) return fallback[state.lang];
+      return v.id || v.en || "";
+    }
+    const str = v || "";
+    if (str && fallback && typeof fallback === "object" && fallback[state.lang] && str.trim() === String(fallback.id || "").trim()) {
+      return fallback[state.lang];
+    }
+    return str;
+  };
 
   function applyLang() {
     document.documentElement.lang = state.lang === "zh" ? "zh-CN" : state.lang;
@@ -75,10 +93,11 @@
     document.querySelectorAll("[data-label]").forEach(n => resetCopy(n.closest("button")));
     document.querySelector('[role="tablist"]').setAttribute("aria-label", t("methods"));
     $("bill").setAttribute("aria-label", t("total"));
-    $("tagline").textContent = tx(C.tagline);
+    $("tagline").textContent = tx(C.tagline, BASE_CFG.tagline);
     const q = currentQris();
+    const baseQ = q && findBaseItem("qris", q.id);
     if (q) {
-      $("qrNote").textContent = isMaint(q) ? "" : tx(q.note || Q.note);
+      $("qrNote").textContent = isMaint(q) ? "" : tx(q.note || Q.note, (baseQ && baseQ.note) || (BASE_CFG.qris && BASE_CFG.qris.note));
       $("qrImg").alt = t("qrCode") + " " + (q.name || "QRIS") + " " + (q.merchantName || Q.merchantName || C.businessName);
     } else {
       $("qrNote").textContent = "";
@@ -271,7 +290,8 @@
       delete img.dataset.src;
       return;
     }
-    $("qrNote").textContent = tx(q.note || Q.note);
+    const baseQ = findBaseItem("qris", q.id);
+    $("qrNote").textContent = tx(q.note || Q.note, (baseQ && baseQ.note) || (BASE_CFG.qris && BASE_CFG.qris.note));
     if (q.nmid) {
       $("nmidRow").hidden = false;
       $("nmid").textContent = q.nmid;
@@ -353,12 +373,13 @@
       v.numLabel.hidden = maint;
       v.number.textContent = p[g.show] || p[g.raw];
       v.holder.textContent = p.accountHolder;
-      const memoText = maint ? "" : tx(p.note);
+      const baseItem = findBaseItem(tab, p.id);
+      const memoText = maint ? "" : tx(p.note, baseItem && baseItem.note);
       v.memo.replaceChildren();
       if (memoText) {
         v.memo.append(memoText);
         if (p.noteLink && /^https?:\/\//i.test(p.noteLink.url)) {
-          const link = el("a", "detail-memo-link", tx(p.noteLink.label));
+          const link = el("a", "detail-memo-link", tx(p.noteLink.label, baseItem && baseItem.noteLink && baseItem.noteLink.label));
           link.href = p.noteLink.url;
           link.target = "_blank";
           link.rel = "noopener noreferrer";
