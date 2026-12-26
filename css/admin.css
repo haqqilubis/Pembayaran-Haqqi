@@ -160,7 +160,35 @@ code{
 }
 .form-grid textarea{min-height:68px;resize:vertical}
 .form-grid input:focus,.form-grid select:focus,.form-grid textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+.form-grid input[type="color"]{height:42px;padding:3px 4px;cursor:pointer}
 .form-hint{font-size:11.5px;font-weight:400;color:var(--muted)}
+.picker-box{display:grid;gap:8px}
+.logo-chips{display:flex;flex-wrap:wrap;gap:6px}
+.logo-chip{
+  display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border-radius:8px;
+  border:1px solid var(--line);background:var(--card);color:var(--text);
+  font:inherit;font-size:11.5px;font-weight:700;cursor:pointer;min-height:34px;
+}
+.logo-chip img{width:28px;height:18px;object-fit:contain;background:#fff;border-radius:3px;padding:1px;display:block}
+.logo-chip:hover,.logo-chip.selected{border-color:var(--accent);background:var(--tint)}
+.upload-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.upload-btn{position:relative;overflow:hidden;cursor:pointer}
+.upload-btn input[type="file"]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.img-preview{
+  display:flex;align-items:center;gap:10px;padding:8px;border-radius:9px;
+  border:1px solid var(--line);background:var(--soft);
+}
+.img-preview img{max-height:84px;max-width:140px;object-fit:contain;background:#fff;border-radius:6px;padding:4px;display:block}
+.img-preview.logo-prev img{max-height:40px;max-width:100px}
+.img-preview span{font-size:12px;color:var(--muted);word-break:break-word}
+.adv-box{border:1px dashed var(--line);border-radius:10px;padding:10px 12px;background:var(--soft)}
+.adv-box summary{font-size:13px;font-weight:700;color:var(--muted);cursor:pointer;list-style:none}
+.adv-box summary::-webkit-details-marker{display:none}
+.adv-box summary::after{content:" ▾"}
+.adv-box[open] summary{margin-bottom:10px;color:var(--text)}
+.adv-box[open] summary::after{content:" ▴"}
+.adv-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:600px){.adv-grid{grid-template-columns:1fr}}
 .form-actions{display:flex;justify-content:flex-end;gap:8px;padding-top:6px}
 .export-steps{
   display:grid;gap:6px;padding:12px 14px;border-radius:10px;background:var(--soft);

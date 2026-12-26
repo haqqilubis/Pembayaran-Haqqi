@@ -363,10 +363,143 @@
     return lbl;
   }
 
+  const PRESET_LOGOS = [
+    ["Mandiri", "assets/logo-mandiri.png"],
+    ["BRI", "assets/logo-bri.webp"],
+    ["Jago", "assets/logo-jago.png"],
+    ["Blu", "assets/logo-bca-digital.png"],
+    ["GoPay", "assets/logo-gopay.png"],
+    ["DANA", "assets/logo-dana.png"],
+    ["ShopeePay", "assets/logo-shopeepay.png"],
+    ["QRIS", "assets/logo-qris.png"]
+  ];
+
+  function fileToDataUrl(file, maxSize, mime, quality) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error("Gagal membaca file"));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error("File bukan gambar valid"));
+        img.onload = () => {
+          const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+          const w = Math.max(1, Math.round(img.width * scale));
+          const h = Math.max(1, Math.round(img.height * scale));
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          if (mime === "image/jpeg") {
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, w, h);
+          }
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL(mime, quality));
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function makeImagePicker(opts) {
+    const wrap = el("div", "span-2 picker-box");
+    const lbl = el("label", "", opts.label);
+    const input = el("input");
+    input.type = "text";
+    input.name = opts.name;
+    input.value = opts.value || "";
+    input.placeholder = opts.placeholder || "";
+    if (opts.required) input.required = true;
+    lbl.appendChild(input);
+    wrap.appendChild(lbl);
+
+    const uploadRow = el("div", "upload-row");
+    const upBtn = el("label", "btn sm upload-btn", opts.uploadLabel || "Upload Gambar");
+    const fileInput = el("input");
+    fileInput.type = "file";
+    fileInput.accept = "image/*";
+    upBtn.appendChild(fileInput);
+    uploadRow.appendChild(upBtn);
+
+    const clearBtn = el("button", "btn sm", "Hapus Gambar");
+    clearBtn.type = "button";
+    clearBtn.addEventListener("click", () => {
+      input.value = "";
+      updatePreview();
+    });
+    uploadRow.appendChild(clearBtn);
+    wrap.appendChild(uploadRow);
+
+    let chipBtns = [];
+    if (opts.presets && opts.presets.length) {
+      const chips = el("div", "logo-chips");
+      chipBtns = opts.presets.map(([name, path]) => {
+        const b = el("button", "logo-chip");
+        b.type = "button";
+        const im = el("img");
+        im.src = path;
+        im.alt = name;
+        b.append(im, el("span", "", name));
+        b.addEventListener("click", () => {
+          input.value = path;
+          updatePreview();
+        });
+        chips.appendChild(b);
+        return { b, path };
+      });
+      wrap.appendChild(chips);
+    }
+
+    const preview = el("div", "img-preview" + (opts.isLogo ? " logo-prev" : ""));
+    const prevImg = el("img");
+    prevImg.alt = "Preview";
+    const prevText = el("span");
+    preview.append(prevImg, prevText);
+    wrap.appendChild(preview);
+
+    function updatePreview() {
+      const val = input.value.trim();
+      clearBtn.hidden = !val;
+      chipBtns.forEach(c => c.b.classList.toggle("selected", c.path === val));
+      if (!val) {
+        preview.hidden = true;
+        return;
+      }
+      prevImg.src = val;
+      prevText.textContent = val.startsWith("data:") ? "Gambar ter-upload (siap langsung LIVE tanpa GitHub)" : val;
+      preview.hidden = false;
+    }
+    input.addEventListener("input", updatePreview);
+    fileInput.addEventListener("change", async () => {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) return;
+      try {
+        toast("Memproses gambar...");
+        const dataUrl = await fileToDataUrl(
+          file,
+          opts.isLogo ? 240 : 900,
+          opts.isLogo ? "image/png" : "image/jpeg",
+          opts.isLogo ? 0.9 : 0.85
+        );
+        input.value = dataUrl;
+        updatePreview();
+        toast("Gambar siap disimpan & langsung LIVE!");
+      } catch (e) {
+        toast("Gagal membaca gambar. Coba file PNG/JPG lain.");
+      } finally {
+        fileInput.value = "";
+      }
+    });
+    if (opts.hint) wrap.appendChild(el("span", "form-hint", opts.hint));
+    updatePreview();
+    return wrap;
+  }
+
   function openModal(kind, idx) {
     const isNew = idx === -1;
     const base = isNew
-      ? { id: kind + "-" + Date.now().toString(36), enabled: true, maintenance: false, maintenanceNote: "", accentColor: "#3538cd" }
+      ? { id: "", enabled: true, maintenance: false, maintenanceNote: "", accentColor: "#3538cd" }
       : clone(getList(kind)[idx]);
     editing = { kind, idx, base };
     $("modalTitle").textContent = (isNew ? "Tambah " : "Edit ") + (kind === "bank" ? "Rekening Bank" : kind === "ewallet" ? "E-Wallet" : "QRIS");
@@ -378,37 +511,59 @@
       type: "select",
       options: [["on", "Aktif"], ["maint", "Maintenance (tampil label gangguan)"], ["off", "Disembunyikan"]]
     }));
-    form.appendChild(makeField("ID Unik", "id", base.id, { required: true, placeholder: "mis. bca, qris-dana" }));
-    form.appendChild(makeField("Nama Lengkap", "name", base.name, { required: true, span2: kind === "qris", placeholder: kind === "qris" ? "mis. QRIS DANA" : "mis. Bank Central Asia (BCA)" }));
-    if (kind === "bank") {
-      form.appendChild(makeField("Label Pendek (di tombol)", "label", base.label || base.name, { placeholder: "mis. BCA" }));
-    }
-    form.appendChild(makeField("Kode Singkat (fallback logo)", "shortCode", base.shortCode, { placeholder: "mis. BCA / QR" }));
-    form.appendChild(makeField("Warna Aksen", "accentColor", base.accentColor || "#3538cd", { type: "color" }));
-    form.appendChild(makeField("Path / URL Logo", "logo", base.logo, { span2: true, placeholder: "assets/logo-bca.png atau https://..." }));
+    form.appendChild(makeField("Nama Lengkap", "name", base.name, { required: true, placeholder: kind === "qris" ? "mis. QRIS DANA" : kind === "ewallet" ? "mis. GoPay, DANA" : "mis. Bank Central Asia (BCA)" }));
 
     if (kind === "bank") {
       form.appendChild(makeField("Nomor Rekening (disalin)", "accountNumber", base.accountNumber, { required: true, placeholder: "Tanpa spasi" }));
-      form.appendChild(makeField("Format Tampilan Nomor", "accountNumberDisplay", base.accountNumberDisplay, { placeholder: "Boleh pakai spasi" }));
+      form.appendChild(makeField("Format Tampilan Nomor", "accountNumberDisplay", base.accountNumberDisplay, { placeholder: "Opsional (boleh spasi)" }));
       form.appendChild(makeField("Atas Nama", "accountHolder", base.accountHolder || ((cfg.banks[0] && cfg.banks[0].accountHolder) || ""), { required: true, span2: true }));
     } else if (kind === "ewallet") {
       form.appendChild(makeField("Nomor HP / Tujuan (disalin)", "phoneNumber", base.phoneNumber, { required: true, placeholder: "08xxxxxxxxxx" }));
-      form.appendChild(makeField("Format Tampilan Nomor", "phoneNumberDisplay", base.phoneNumberDisplay, { placeholder: "08xx xxxx xxxx" }));
+      form.appendChild(makeField("Format Tampilan Nomor", "phoneNumberDisplay", base.phoneNumberDisplay, { placeholder: "Opsional (08xx xxxx xxxx)" }));
       form.appendChild(makeField("Atas Nama", "accountHolder", base.accountHolder || ((cfg.ewallets[0] && cfg.ewallets[0].accountHolder) || ""), { required: true, span2: true }));
     } else {
       form.appendChild(makeField("Nama Merchant", "merchantName", base.merchantName || cfg.qris.merchantName || cfg.businessName, { required: true, span2: true }));
-      form.appendChild(makeField("Path / URL Gambar QRIS", "imageSrc", base.imageSrc, { required: true, span2: true, placeholder: "assets/qris-baru.png atau https://...", hint: "Jika file lokal, upload gambar tersebut ke folder assets/ di GitHub." }));
+      form.appendChild(makeImagePicker({
+        label: "Gambar QRIS (Upload langsung dari HP/PC atau tempel link)",
+        name: "imageSrc",
+        value: base.imageSrc,
+        required: true,
+        uploadLabel: "📷 Upload Gambar QRIS",
+        placeholder: "Klik tombol Upload atau tempel URL gambar",
+        hint: "Gambar yang di-upload otomatis dikompres & langsung tersimpan live ke Supabase (tidak perlu upload ke GitHub)."
+      }));
       form.appendChild(makeField("NMID (opsional)", "nmid", base.nmid, { span2: true, placeholder: "ID1025xxxxxxxxx" }));
     }
 
-    form.appendChild(makeField("Catatan (opsional, ID)", "note", textOf(base.note), { type: "textarea", span2: true }));
+    form.appendChild(makeImagePicker({
+      label: "Logo (pilih cepat, upload, atau tempel URL)",
+      name: "logo",
+      value: base.logo,
+      isLogo: true,
+      presets: PRESET_LOGOS,
+      uploadLabel: "📁 Upload Logo",
+      placeholder: "Pilih logo di bawah atau upload sendiri"
+    }));
+
+    const adv = el("details", "adv-box span-2");
+    adv.appendChild(el("summary", "", "Opsi Lanjutan (opsional)"));
+    const advGrid = el("div", "adv-grid");
+    advGrid.appendChild(makeField("ID Unik (otomatis jika kosong)", "id", base.id, { placeholder: "otomatis dari nama" }));
     if (kind === "bank") {
-      form.appendChild(makeField("Link Catatan (opsional)", "noteLinkUrl", (base.noteLink && base.noteLink.url) || "", { placeholder: "https://..." }));
-      form.appendChild(makeField("Teks Link Catatan", "noteLinkLabel", textOf(base.noteLink && base.noteLink.label), { placeholder: "Download aplikasi" }));
+      advGrid.appendChild(makeField("Label Pendek (di tombol)", "label", base.label || "", { placeholder: "otomatis dari nama" }));
     }
-    form.appendChild(makeField("Pesan Maintenance (opsional)", "maintenanceNote", textOf(base.maintenanceNote), {
+    advGrid.appendChild(makeField("Kode Singkat (fallback logo)", "shortCode", base.shortCode, { placeholder: "mis. BCA / QR" }));
+    advGrid.appendChild(makeField("Warna Aksen", "accentColor", base.accentColor || "#3538cd", { type: "color" }));
+    advGrid.appendChild(makeField("Catatan (opsional, ID)", "note", textOf(base.note), { type: "textarea", span2: true }));
+    if (kind === "bank") {
+      advGrid.appendChild(makeField("Link Catatan (opsional)", "noteLinkUrl", (base.noteLink && base.noteLink.url) || "", { placeholder: "https://..." }));
+      advGrid.appendChild(makeField("Teks Link Catatan", "noteLinkLabel", textOf(base.noteLink && base.noteLink.label), { placeholder: "Download aplikasi" }));
+    }
+    advGrid.appendChild(makeField("Pesan Maintenance (opsional)", "maintenanceNote", textOf(base.maintenanceNote), {
       type: "textarea", span2: true, placeholder: "Kosongkan untuk menggunakan pesan maintenance bawaan (4 bahasa)."
     }));
+    adv.appendChild(advGrid);
+    form.appendChild(adv);
 
     const actions = el("div", "span-2 form-actions");
     const cancel = el("button", "btn", "Batal");
@@ -437,9 +592,12 @@
     const status = fd.get("status");
     item.enabled = status !== "off";
     item.maintenance = status === "maint";
-    item.id = String(fd.get("id") || "").trim().replace(/\s+/g, "-");
     item.name = String(fd.get("name") || "").trim();
-    item.shortCode = String(fd.get("shortCode") || "").trim();
+    const rawId = String(fd.get("id") || "").trim();
+    item.id = rawId
+      ? rawId.toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "")
+      : (item.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || (kind + "-" + Date.now().toString(36)));
+    item.shortCode = String(fd.get("shortCode") || "").trim() || item.name.replace(/[^a-zA-Z0-9]/g, "").slice(0, 3).toUpperCase();
     item.accentColor = String(fd.get("accentColor") || "#3538cd").trim();
     item.logo = String(fd.get("logo") || "").trim();
 
