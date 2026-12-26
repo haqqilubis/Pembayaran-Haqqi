@@ -2,8 +2,20 @@
   "use strict";
   const DRAFT_KEY = "fh-config-draft";
   const THEME_KEY = "fh-theme";
+  const SESSION_KEY = "fh-sb-session";
+  const AUTO_PUB_KEY = "fh-auto-pub";
   const $ = id => document.getElementById(id);
   const clone = obj => JSON.parse(JSON.stringify(obj));
+
+  const sbUrl = (typeof SUPABASE_CONFIG !== "undefined" ? String(SUPABASE_CONFIG.url || "").trim().replace(/\/+$/, "") : "");
+  const sbKey = (typeof SUPABASE_CONFIG !== "undefined" ? String(SUPABASE_CONFIG.anonKey || "").trim() : "");
+  const sbEnabled = Boolean(sbUrl && sbKey && /^https:\/\//i.test(sbUrl));
+  let sbSession = null;
+  let autoPublish = true;
+  try {
+    sbSession = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+    if (localStorage.getItem(AUTO_PUB_KEY) === "0") autoPublish = false;
+  } catch (e) {}
 
   function el(tag, cls, text) {
     const node = document.createElement(tag);
@@ -50,11 +62,128 @@
     toastTimer = setTimeout(() => $("admToast").classList.remove("show"), 3200);
   }
 
+  function setLiveStatus(state, text) {
+    const bar = $("liveBar");
+    bar.classList.remove("is-busy", "is-err");
+    if (state === "busy") bar.classList.add("is-busy");
+    if (state === "err") bar.classList.add("is-err");
+    $("liveText").textContent = text;
+  }
+
+  function saveSession(s) {
+    sbSession = s;
+    try {
+      if (s) localStorage.setItem(SESSION_KEY, JSON.stringify(s));
+      else localStorage.removeItem(SESSION_KEY);
+    } catch (e) {}
+  }
+
+  async function refreshSbToken() {
+    if (!sbSession || !sbSession.refresh_token) return false;
+    try {
+      const res = await fetch(sbUrl + "/auth/v1/token?grant_type=refresh_token", {
+        method: "POST",
+        headers: { apikey: sbKey, "Content-Type": "application/json" },
+        body: JSON.stringify({ refresh_token: sbSession.refresh_token })
+      });
+      if (!res.ok) { saveSession(null); return false; }
+      const data = await res.json();
+      saveSession({
+        access_token: data.access_token,
+        refresh_token: data.refresh_token,
+        email: (data.user && data.user.email) || sbSession.email || "",
+        expires_at: Date.now() + ((data.expires_in || 3600) - 60) * 1000
+      });
+      return true;
+    } catch (e) { return false; }
+  }
+
+  async function getValidToken() {
+    if (!sbSession || !sbSession.access_token) return null;
+    if (sbSession.expires_at && Date.now() > sbSession.expires_at) {
+      const ok = await refreshSbToken();
+      if (!ok) return null;
+    }
+    return sbSession.access_token;
+  }
+
+  async function pullFromSupabase() {
+    if (!sbEnabled) return;
+    try {
+      const res = await fetch(sbUrl + "/rest/v1/payment_settings?id=eq.main&select=config", {
+        cache: "no-store",
+        headers: { apikey: sbKey, Authorization: "Bearer " + sbKey }
+      });
+      if (!res.ok) return;
+      const rows = await res.json();
+      const remoteCfg = rows && rows[0] && rows[0].config;
+      if (remoteCfg && typeof remoteCfg === "object" && remoteCfg.businessName) {
+        cfg = normalizeConfig(remoteCfg);
+        hasDraft = false;
+        try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
+        renderAll();
+        setLiveStatus("ok", "Live · " + ((sbSession && sbSession.email) || "Supabase"));
+      }
+    } catch (e) {
+      setLiveStatus("err", "Gagal memuat data live");
+    }
+  }
+
+  async function pushToSupabase(silentToast) {
+    if (!sbEnabled) return false;
+    const token = await getValidToken();
+    if (!token) {
+      $("loginModal").hidden = false;
+      setLiveStatus("err", "Sesi habis — silakan login ulang");
+      return false;
+    }
+    setLiveStatus("busy", "Menyimpan ke Live...");
+    try {
+      let res = await fetch(sbUrl + "/rest/v1/payment_settings?on_conflict=id", {
+        method: "POST",
+        headers: {
+          apikey: sbKey,
+          Authorization: "Bearer " + token,
+          "Content-Type": "application/json",
+          Prefer: "resolution=merge-duplicates"
+        },
+        body: JSON.stringify({ id: "main", config: cfg, updated_at: new Date().toISOString() })
+      });
+      if (res.status === 401 && await refreshSbToken()) {
+        res = await fetch(sbUrl + "/rest/v1/payment_settings?on_conflict=id", {
+          method: "POST",
+          headers: {
+            apikey: sbKey,
+            Authorization: "Bearer " + sbSession.access_token,
+            "Content-Type": "application/json",
+            Prefer: "resolution=merge-duplicates"
+          },
+          body: JSON.stringify({ id: "main", config: cfg, updated_at: new Date().toISOString() })
+        });
+      }
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      hasDraft = false;
+      try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
+      renderAll();
+      setLiveStatus("ok", "Live tersimpan · " + new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }));
+      if (!silentToast) toast("Perubahan langsung LIVE untuk semua pelanggan!");
+      return true;
+    } catch (e) {
+      setLiveStatus("err", "Gagal publish ke Supabase (" + e.message + ")");
+      toast("Gagal publish live. Coba klik Publish Live lagi.");
+      return false;
+    }
+  }
+
   function saveDraft(msg) {
     hasDraft = true;
     try { localStorage.setItem(DRAFT_KEY, JSON.stringify(cfg)); } catch (e) {}
     renderAll();
-    if (msg) toast(msg);
+    if (sbEnabled && sbSession && autoPublish) {
+      pushToSupabase(false);
+    } else if (msg) {
+      toast(msg);
+    }
   }
 
   function getStatus(item) {
@@ -197,7 +326,10 @@
 
   function renderAll() {
     $("admMono").textContent = cfg.monogram || "FH";
-    $("draftNotice").hidden = !hasDraft;
+    $("setupNotice").hidden = sbEnabled;
+    $("draftNotice").hidden = !hasDraft || (sbEnabled && Boolean(sbSession));
+    $("liveBar").hidden = !(sbEnabled && sbSession);
+    $("autoPublish").checked = autoPublish;
     renderList("qris");
     renderList("bank");
     renderList("ewallet");
@@ -433,7 +565,68 @@
     toast("Draf direset ke js/config.js bawaan");
   });
 
+  $("autoPublish").addEventListener("change", e => {
+    autoPublish = e.target.checked;
+    try { localStorage.setItem(AUTO_PUB_KEY, autoPublish ? "1" : "0"); } catch (err) {}
+  });
+  $("publishNow").addEventListener("click", () => pushToSupabase(false));
+  $("logoutBtn").addEventListener("click", () => {
+    saveSession(null);
+    $("liveBar").hidden = true;
+    $("loginModal").hidden = false;
+    toast("Berhasil keluar");
+  });
+  $("loginForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const errEl = $("loginErr");
+    errEl.hidden = true;
+    const btn = $("loginSubmit");
+    btn.disabled = true;
+    btn.textContent = "Memproses...";
+    try {
+      const res = await fetch(sbUrl + "/auth/v1/token?grant_type=password", {
+        method: "POST",
+        headers: { apikey: sbKey, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: $("loginEmail").value.trim(),
+          password: $("loginPass").value
+        })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.access_token) {
+        errEl.textContent = data.error_description || data.msg || "Email atau password salah.";
+        errEl.hidden = false;
+        return;
+      }
+      saveSession({
+        access_token: data.access_token,
+        refresh_token: data.refresh_token,
+        email: (data.user && data.user.email) || $("loginEmail").value.trim(),
+        expires_at: Date.now() + ((data.expires_in || 3600) - 60) * 1000
+      });
+      $("loginPass").value = "";
+      $("loginModal").hidden = true;
+      renderAll();
+      await pullFromSupabase();
+      toast("Login berhasil! Perubahan sekarang otomatis LIVE.");
+    } catch (err) {
+      errEl.textContent = "Gagal menghubungi Supabase. Cek koneksi & URL.";
+      errEl.hidden = false;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Masuk";
+    }
+  });
+
   applyTheme();
   renderAll();
+  if (sbEnabled) {
+    if (sbSession && sbSession.access_token) {
+      setLiveStatus("busy", "Memuat data live...");
+      pullFromSupabase();
+    } else {
+      $("loginModal").hidden = false;
+    }
+  }
 })();
 

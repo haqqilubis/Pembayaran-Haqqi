@@ -14,7 +14,7 @@
       }
     } catch (e) {}
   }
-  const C = activeConfig, Q = C.qris || {};
+  let C = activeConfig, Q = C.qris || {};
   const TABS = ["bank", "ewallet", "qris"];
   const GROUPS = {
     bank:    { list: (C.banks || []).filter(isEnabled),    raw: "accountNumber", show: "accountNumberDisplay", label: "Nomor rekening", method: "Transfer Bank" },
@@ -23,7 +23,7 @@
   const $ = id => document.getElementById(id);
   const timers = new WeakMap();
   const views = {};
-  let toastTimer, opener = null, downloading = false;
+  let toastTimer, opener = null, downloading = false, lastRemoteJson = "";
 
   // localStorage bisa diblokir (incognito / WebView)
   function store(value, key = "fh-theme") {
@@ -33,18 +33,21 @@
     } catch (e) { return null; }
   }
 
-  const rawQrisItems = Array.isArray(Q.items) && Q.items.length ? Q.items : [{
-    id: "qris-default",
-    enabled: true,
-    maintenance: false,
-    name: "QRIS",
-    shortCode: "QR",
-    merchantName: Q.merchantName || C.businessName,
-    nmid: Q.nmid || "",
-    imageSrc: Q.imageSrc || "",
-    note: Q.note || ""
-  }];
-  const qrisItems = rawQrisItems.filter(isEnabled);
+  function makeQrisItems(qCfg, cCfg) {
+    const raw = Array.isArray(qCfg.items) && qCfg.items.length ? qCfg.items : [{
+      id: "qris-default",
+      enabled: true,
+      maintenance: false,
+      name: "QRIS",
+      shortCode: "QR",
+      merchantName: qCfg.merchantName || cCfg.businessName,
+      nmid: qCfg.nmid || "",
+      imageSrc: qCfg.imageSrc || "",
+      note: qCfg.note || ""
+    }];
+    return raw.filter(isEnabled);
+  }
+  let qrisItems = makeQrisItems(Q, C);
   const firstActive = list => (list.find(x => !isMaint(x)) || list[0] || {}).id;
   const currentQris = () => qrisItems.find(q => q.id === state.selectedQrisId) || qrisItems[0] || null;
 
@@ -567,4 +570,59 @@
 
   const savedLang = [params.get("lang"), store(null, "fh-lang")].find(l => LANGS.includes(l));
   if (!savedLang) openGate(false);
+
+  /* ---------- Sinkronisasi Live dari Supabase ---------- */
+  function applyRemoteConfig(newCfg) {
+    C = newCfg;
+    Q = C.qris || {};
+    GROUPS.bank.list = (C.banks || []).filter(isEnabled);
+    GROUPS.ewallet.list = (C.ewallets || []).filter(isEnabled);
+    qrisItems = makeQrisItems(Q, C);
+
+    ["bank", "ewallet"].forEach(tab => {
+      const list = GROUPS[tab].list;
+      if (!list.some(x => x.id === state.selectedProviderByTab[tab])) {
+        state.selectedProviderByTab[tab] = firstActive(list);
+      }
+      $("panel-" + tab).replaceChildren();
+      delete views[tab];
+      build(tab);
+    });
+    if (!qrisItems.some(q => q.id === state.selectedQrisId)) {
+      state.selectedQrisId = firstActive(qrisItems);
+    }
+    buildQris();
+    $("monogram").textContent = C.monogram;
+    $("bizName").textContent = C.businessName;
+    if (Q.logo) { $("qrisBrand").src = Q.logo; $("qrisBrand").hidden = false; }
+    else { $("qrisBrand").hidden = true; }
+    applyQris(true);
+    applyLang();
+    render();
+  }
+
+  async function syncFromSupabase() {
+    if (isPreview || typeof SUPABASE_CONFIG === "undefined") return;
+    const url = String(SUPABASE_CONFIG.url || "").trim().replace(/\/+$/, "");
+    const key = String(SUPABASE_CONFIG.anonKey || "").trim();
+    if (!url || !key || !/^https:\/\//i.test(url)) return;
+    try {
+      const res = await fetch(url + "/rest/v1/payment_settings?id=eq.main&select=config", {
+        cache: "no-store",
+        headers: { apikey: key, Authorization: "Bearer " + key }
+      });
+      if (!res.ok) return;
+      const rows = await res.json();
+      const remoteCfg = rows && rows[0] && rows[0].config;
+      if (!remoteCfg || typeof remoteCfg !== "object" || !remoteCfg.businessName) return;
+      const json = JSON.stringify(remoteCfg);
+      if (json === lastRemoteJson) return;
+      lastRemoteJson = json;
+      applyRemoteConfig(remoteCfg);
+    } catch (e) { /* tetap pakai js/config.js lokal */ }
+  }
+  syncFromSupabase();
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") syncFromSupabase();
+  });
 })();

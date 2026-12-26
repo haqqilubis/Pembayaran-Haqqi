@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap">
-<link rel="stylesheet" href="css/admin.css?v=1">
+<link rel="stylesheet" href="css/admin.css?v=2">
 </head>
 <body>
 <div class="adm-wrap">
@@ -25,6 +25,22 @@
       <button type="button" class="btn icon-btn" id="admTheme" aria-label="Ganti tema">🌙</button>
     </div>
   </header>
+
+  <div class="live-bar" id="liveBar" hidden>
+    <div class="live-info">
+      <span class="live-dot" id="liveDot"></span>
+      <span id="liveText">Terhubung ke Supabase</span>
+    </div>
+    <div class="live-actions">
+      <label class="auto-pub"><input type="checkbox" id="autoPublish" checked> Auto-Live</label>
+      <button type="button" class="btn sm primary" id="publishNow">Publish Live</button>
+      <button type="button" class="btn sm" id="logoutBtn">Keluar</button>
+    </div>
+  </div>
+
+  <div class="adm-notice" id="setupNotice" hidden>
+    <span><b>Mode Draf Lokal:</b> Untuk update <b>live & otomatis dari HP</b>, isi <code>url</code> dan <code>anonKey</code> di <code>js/supabase-config.js</code> lalu jalankan <code>supabase/schema.sql</code> di Supabase.</span>
+  </div>
 
   <div class="adm-notice" id="draftNotice" hidden>
     <span>Ada perubahan draf di browser ini. Agar aktif untuk semua pelanggan, buka tab <b>Export</b> lalu ganti file <code>js/config.js</code> di GitHub.</span>
@@ -150,10 +166,32 @@
   </div>
 </div>
 
+<div class="adm-modal" id="loginModal" role="dialog" aria-modal="true" aria-labelledby="loginTitle" hidden>
+  <div class="modal-card login-card">
+    <div class="modal-head">
+      <h2 id="loginTitle">Login Admin (Live)</h2>
+    </div>
+    <p class="muted">Masuk dengan akun admin Supabase agar setiap perubahan langsung live untuk semua pelanggan.</p>
+    <form class="form-grid" id="loginForm">
+      <label class="span-2">Email Admin
+        <input type="email" id="loginEmail" required autocomplete="email" placeholder="admin@email.com">
+      </label>
+      <label class="span-2">Password
+        <input type="password" id="loginPass" required autocomplete="current-password" placeholder="••••••••">
+      </label>
+      <p class="login-err span-2" id="loginErr" hidden></p>
+      <div class="span-2 form-actions">
+        <button type="submit" class="btn primary" id="loginSubmit">Masuk</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <div class="adm-toast" id="admToast" role="status" aria-live="polite"></div>
 
-<script src="js/config.js?v=5"></script>
-<script src="js/admin.js?v=1"></script>
+<script src="js/config.js?v=6"></script>
+<script src="js/supabase-config.js?v=1"></script>
+<script src="js/admin.js?v=2"></script>
 </body>
 </html>
 
