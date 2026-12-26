@@ -75,6 +75,11 @@ code{
 .btn.danger:hover{background:var(--bad-bg);border-color:var(--bad)}
 .btn.sm{min-height:34px;padding:4px 10px;font-size:12.5px;border-radius:7px}
 .icon-btn{width:40px;padding:0;font-size:18px;line-height:1}
+.icon-btn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
+.tab-count{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:18px;padding:0 5px;margin-left:3px;border-radius:999px;font-size:11px;font-weight:800;background:var(--soft);color:var(--muted)}
+.adm-tabs button[aria-selected="true"] .tab-count{background:rgba(255,255,255,.22);color:var(--on)}
+.tab-count.has-maint{background:#fef3c7;color:#92400e}
+[data-theme="dark"] .tab-count.has-maint{background:#451a03;color:#fde68a}
 .adm-notice{
   padding:10px 14px;border-radius:10px;font-size:13px;
   background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--warn);
@@ -208,11 +213,25 @@ code{
   display:flex;overflow:auto;padding:14px;
 }
 .modal-card{
-  margin:auto;width:100%;max-width:580px;background:var(--card);border:1px solid var(--line);
-  border-radius:14px;padding:18px 16px;display:grid;gap:14px;
+  margin:auto;width:100%;max-width:580px;max-height:calc(100vh - 28px);
+  background:var(--card);border:1px solid var(--line);
+  border-radius:14px;padding:0;display:flex;flex-direction:column;overflow:hidden;
 }
-.modal-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.modal-head{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:14px 16px;border-bottom:1px solid var(--line);flex:none;background:var(--card);
+}
 .modal-head h2{font-size:17px;font-weight:800}
+.modal-card .form-grid{
+  padding:14px 16px;overflow-y:auto;flex:1 1 auto;
+}
+.modal-card .form-actions{
+  position:sticky;bottom:-14px;margin:6px -16px -14px;padding:12px 16px;
+  background:var(--card);border-top:1px solid var(--line);z-index:2;
+}
+.login-card{padding:18px 16px;overflow:visible}
+.login-card .form-grid{padding:0;overflow:visible}
+.login-card .form-actions{position:static;margin:6px 0 0;padding:6px 0 0;border:0;background:none}
 .adm-toast{
   position:fixed;z-index:50;bottom:calc(16px + env(safe-area-inset-bottom));left:50%;
   transform:translate(-50%,10px);width:max-content;max-width:calc(100% - 24px);

@@ -203,9 +203,23 @@
     return v || "";
   }
 
+  function formatPhone(raw) {
+    const d = String(raw || "").replace(/\D/g, "");
+    if (!d) return "";
+    return d.replace(/(\d{4})(?=\d)/g, "$1 ").trim();
+  }
+
   function applyTheme() {
     document.documentElement.dataset.theme = theme;
-    $("admTheme").textContent = theme === "dark" ? "☀️" : "🌙";
+    const icon = $("admThemeIcon");
+    if (icon) {
+      icon.setAttribute(
+        "d",
+        theme === "dark"
+          ? "M16 12a4 4 0 11-8 0 4 4 0 018 0zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"
+          : "M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.5z"
+      );
+    }
   }
 
   function renderList(kind) {
@@ -279,6 +293,15 @@
       const edit = el("button", "btn sm", "Edit");
       edit.type = "button";
       edit.addEventListener("click", () => openModal(kind, idx));
+      const dup = el("button", "btn sm", "Duplikat");
+      dup.type = "button";
+      dup.addEventListener("click", () => {
+        const copy = clone(item);
+        copy.id = (item.id || kind) + "-" + Date.now().toString(36).slice(-4);
+        copy.name = (item.name || "") + " (Salinan)";
+        list.splice(idx + 1, 0, copy);
+        saveDraft("Item diduplikat — silakan edit nama & logo");
+      });
       const del = el("button", "btn sm danger", "Hapus");
       del.type = "button";
       del.addEventListener("click", () => {
@@ -286,7 +309,7 @@
         list.splice(idx, 1);
         saveDraft("Item dihapus");
       });
-      btns.append(up, down, edit, del);
+      btns.append(up, down, edit, dup, del);
 
       ctrl.append(seg, btns);
       card.append(head, ctrl);
@@ -324,12 +347,25 @@
     ].join("\n");
   }
 
+  function updateTabCounts() {
+    ["qris", "bank", "ewallet"].forEach(kind => {
+      const list = getList(kind);
+      const maintCount = list.filter(x => x.enabled !== false && x.maintenance === true).length;
+      const badge = $("cnt-" + kind);
+      if (!badge) return;
+      badge.textContent = maintCount ? list.length + " · " + maintCount + "!" : String(list.length);
+      badge.classList.toggle("has-maint", maintCount > 0);
+      badge.title = maintCount ? maintCount + " item sedang maintenance" : list.length + " item";
+    });
+  }
+
   function renderAll() {
     $("admMono").textContent = cfg.monogram || "FH";
     $("setupNotice").hidden = sbEnabled;
     $("draftNotice").hidden = !hasDraft || (sbEnabled && Boolean(sbSession));
     $("liveBar").hidden = !(sbEnabled && sbSession);
     $("autoPublish").checked = autoPublish;
+    updateTabCounts();
     renderList("qris");
     renderList("bank");
     renderList("ewallet");
@@ -600,6 +636,7 @@
     item.shortCode = String(fd.get("shortCode") || "").trim() || item.name.replace(/[^a-zA-Z0-9]/g, "").slice(0, 3).toUpperCase();
     item.accentColor = String(fd.get("accentColor") || "#3538cd").trim();
     item.logo = String(fd.get("logo") || "").trim();
+    if (item.logo) delete item.logos;
 
     const noteVal = String(fd.get("note") || "").trim();
     if (base.note && typeof base.note === "object" && noteVal === (base.note.id || "")) {
@@ -633,7 +670,8 @@
       }
     } else if (kind === "ewallet") {
       item.phoneNumber = String(fd.get("phoneNumber") || "").replace(/\s+/g, "");
-      item.phoneNumberDisplay = String(fd.get("phoneNumberDisplay") || item.phoneNumber).trim();
+      const disp = String(fd.get("phoneNumberDisplay") || "").trim();
+      item.phoneNumberDisplay = disp || formatPhone(item.phoneNumber);
       item.accountHolder = String(fd.get("accountHolder") || "").trim();
     } else {
       item.merchantName = String(fd.get("merchantName") || "").trim();

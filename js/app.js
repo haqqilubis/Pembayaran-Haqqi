@@ -284,11 +284,11 @@
       v.key = key;
       resetCopy(v.copy);
       v.card.style.setProperty("--p", color(p.accentColor));
-      if (Array.isArray(p.logos) && p.logos.length) {
-        v.logoWrap.replaceChildren(...p.logos.map(l => logoImg(l.src, l.alt, "detail-logo")));
-        v.logoWrap.hidden = false;
-      } else if (p.logo) {
+      if (p.logo) {
         v.logoWrap.replaceChildren(logoImg(p.logo, p.name, "detail-logo"));
+        v.logoWrap.hidden = false;
+      } else if (Array.isArray(p.logos) && p.logos.length) {
+        v.logoWrap.replaceChildren(...p.logos.map(l => logoImg(l.src, l.alt, "detail-logo")));
         v.logoWrap.hidden = false;
       } else {
         v.logoWrap.replaceChildren();

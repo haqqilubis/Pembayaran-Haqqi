@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap">
-<link rel="stylesheet" href="css/admin.css?v=3">
+<link rel="stylesheet" href="css/admin.css?v=4">
 </head>
 <body>
 <div class="adm-wrap">
@@ -22,7 +22,9 @@
     </div>
     <div class="adm-head-actions">
       <a class="btn" href="index.html?preview=1" target="_blank" rel="noopener">Pratinjau</a>
-      <button type="button" class="btn icon-btn" id="admTheme" aria-label="Ganti tema">🌙</button>
+      <button type="button" class="btn icon-btn" id="admTheme" aria-label="Ganti tema">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path id="admThemeIcon" d="M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.5z"/></svg>
+      </button>
     </div>
   </header>
 
@@ -47,9 +49,9 @@
   </div>
 
   <nav class="adm-tabs" role="tablist" aria-label="Menu pengelolaan">
-    <button type="button" role="tab" data-tab="qris" aria-selected="true">QRIS</button>
-    <button type="button" role="tab" data-tab="bank" aria-selected="false">Bank</button>
-    <button type="button" role="tab" data-tab="ewallet" aria-selected="false">E-Wallet</button>
+    <button type="button" role="tab" data-tab="qris" aria-selected="true">QRIS <span class="tab-count" id="cnt-qris"></span></button>
+    <button type="button" role="tab" data-tab="bank" aria-selected="false">Bank <span class="tab-count" id="cnt-bank"></span></button>
+    <button type="button" role="tab" data-tab="ewallet" aria-selected="false">E-Wallet <span class="tab-count" id="cnt-ewallet"></span></button>
     <button type="button" role="tab" data-tab="settings" aria-selected="false">Pengaturan</button>
     <button type="button" role="tab" data-tab="export" aria-selected="false">Export</button>
   </nav>
@@ -191,7 +193,7 @@
 
 <script src="js/config.js?v=6"></script>
 <script src="js/supabase-config.js?v=2"></script>
-<script src="js/admin.js?v=4"></script>
+<script src="js/admin.js?v=5"></script>
 </body>
 </html>
 
