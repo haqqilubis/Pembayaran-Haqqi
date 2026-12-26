@@ -145,6 +145,7 @@ footer{margin:0;padding:16px 32px 24px}
 /* Logo bank, e-wallet, dan QRIS */
 .providers{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
 .providers button{min-height:52px;padding:8px 10px;justify-content:flex-start;gap:10px}
+.providers button:last-child:nth-child(odd){grid-column:1 / -1;justify-content:center}
 .badge-logo{background:#fff;border:1px solid #e2e8f0;padding:4px 8px;width:58px;height:32px;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;flex:none}
 .provider-logo{max-width:44px;max-height:22px;width:auto;height:auto;object-fit:contain;display:block}
 .provider-name{text-align:left;line-height:1.25;font-size:13px;font-weight:700}
@@ -155,8 +156,9 @@ footer{margin:0;padding:16px 32px 24px}
 .detail-logo[alt="GoPay"]{height:34px}
 .detail-memo{margin-top:10px;line-height:1.45}
 .detail-memo-link{color:var(--accent);font-weight:700;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
-.providers button.is-maint{position:relative;flex-wrap:wrap;opacity:.72;border-style:dashed}
-.maint-tag{display:inline-flex;align-items:center;padding:2px 6px;border-radius:999px;background:#fef3c7;color:#92400e;font-size:10px;font-weight:800;letter-spacing:.02em;line-height:1.2;margin-left:auto}
+.providers button.is-maint{position:relative;flex-wrap:nowrap;opacity:.78;border-style:dashed;padding-right:10px}
+.providers button.is-maint .provider-name{padding-bottom:10px}
+.maint-tag{position:absolute;right:6px;bottom:4px;display:inline-flex;align-items:center;padding:1px 6px;border-radius:999px;background:#fef3c7;color:#92400e;font-size:9.5px;font-weight:800;letter-spacing:.02em;line-height:1.25}
 [data-theme="dark"] .maint-tag{background:#451a03;color:#fde68a}
 .detail.is-maint{border-top-color:#d97706}
 .maint-box{display:grid;gap:4px;padding:12px 14px;border-radius:10px;background:#fffbeb;border:1px solid #fcd34d;color:#92400e;font-size:13px;line-height:1.45}

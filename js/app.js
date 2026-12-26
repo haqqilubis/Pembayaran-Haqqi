@@ -171,9 +171,9 @@
       return;
     }
     const isDark = state.theme === "dark";
-    const accentRgb = isDark && luminance(rgb) < 0.28 ? mixRgb(rgb, [255, 255, 255], 0.42) : rgb;
-    const onColor = luminance(accentRgb) > 0.45 ? "#0f172a" : "#ffffff";
-    const tint = "rgba(" + accentRgb.join(",") + "," + (isDark ? "0.22" : "0.10") + ")";
+    const accentRgb = isDark && luminance(rgb) < 0.2 ? mixRgb(rgb, [255, 255, 255], 0.30) : rgb;
+    const onColor = luminance(accentRgb) > 0.36 ? "#0f172a" : "#ffffff";
+    const tint = "rgba(" + accentRgb.join(",") + "," + (isDark ? "0.24" : "0.10") + ")";
     root.setProperty("--accent", toHex(accentRgb));
     root.setProperty("--on", onColor);
     root.setProperty("--tint", tint);
