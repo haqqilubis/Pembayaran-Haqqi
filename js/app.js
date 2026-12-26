@@ -601,28 +601,50 @@
     render();
   }
 
-  async function syncFromSupabase() {
-    if (isPreview || typeof SUPABASE_CONFIG === "undefined") return;
+  let lastRemoteStamp = "";
+  let syncing = false;
+  async function syncFromSupabase(forceFull) {
+    if (syncing || isPreview || typeof SUPABASE_CONFIG === "undefined") return;
     const url = String(SUPABASE_CONFIG.url || "").trim().replace(/\/rest\/v1\/?$/i, "").replace(/\/+$/, "");
     const key = String(SUPABASE_CONFIG.anonKey || "").trim();
     if (!url || !key || !/^https:\/\//i.test(url)) return;
+    syncing = true;
     try {
-      const res = await fetch(url + "/rest/v1/payment_settings?id=eq.main&select=config", {
+      const headers = { apikey: key, Authorization: "Bearer " + key };
+      if (!forceFull && lastRemoteStamp) {
+        const chk = await fetch(url + "/rest/v1/payment_settings?id=eq.main&select=updated_at", {
+          cache: "no-store",
+          headers
+        });
+        if (!chk.ok) return;
+        const meta = await chk.json();
+        const stamp = meta && meta[0] && meta[0].updated_at;
+        if (!stamp || stamp === lastRemoteStamp) return;
+        lastRemoteStamp = stamp;
+      }
+      const res = await fetch(url + "/rest/v1/payment_settings?id=eq.main&select=config,updated_at", {
         cache: "no-store",
-        headers: { apikey: key, Authorization: "Bearer " + key }
+        headers
       });
       if (!res.ok) return;
       const rows = await res.json();
-      const remoteCfg = rows && rows[0] && rows[0].config;
+      const row = rows && rows[0];
+      const remoteCfg = row && row.config;
       if (!remoteCfg || typeof remoteCfg !== "object" || !remoteCfg.businessName) return;
+      if (row.updated_at) lastRemoteStamp = row.updated_at;
       const json = JSON.stringify(remoteCfg);
       if (json === lastRemoteJson) return;
       lastRemoteJson = json;
       applyRemoteConfig(remoteCfg);
     } catch (e) { /* tetap pakai js/config.js lokal */ }
+    finally { syncing = false; }
   }
-  syncFromSupabase();
+  syncFromSupabase(true);
+  setInterval(() => {
+    if (document.visibilityState === "visible") syncFromSupabase(false);
+  }, 5000);
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible") syncFromSupabase();
+    if (document.visibilityState === "visible") syncFromSupabase(false);
   });
+  window.addEventListener("focus", () => syncFromSupabase(false));
 })();
