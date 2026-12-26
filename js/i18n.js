@@ -42,7 +42,13 @@ const I18N = {
   note:["Catatan","Note","Catatan","备注"],
   light:["Gunakan mode terang","Use light mode","Guna mod cerah","切换到浅色模式"],
   dark:["Gunakan mode gelap","Use dark mode","Guna mod gelap","切换到深色模式"],
-  footer:["Pastikan nama penerima sesuai sebelum menyelesaikan transfer. Segala transaksi ke rekening atau nomor selain atas nama pemilik yang tertera bukan tanggung jawab kami.","Please ensure the recipient's name matches before completing your transfer. Any transaction sent to an account or number other than the stated owner's name is not our responsibility.","Sila pastikan nama penerima sepadan sebelum melengkapkan pindahan. Sebarang transaksi ke akaun atau nombor selain atas nama pemilik yang tertera bukanlah tanggungjawab kami.","完成转账前请务必核对收款人姓名。转入非页面所示收款人名下账号或号码的任何交易，本店概不负责。"]
+  footer:["Pastikan nama penerima sesuai sebelum menyelesaikan transfer. Segala transaksi ke rekening atau nomor selain atas nama pemilik yang tertera bukan tanggung jawab kami.","Please ensure the recipient's name matches before completing your transfer. Any transaction sent to an account or number other than the stated owner's name is not our responsibility.","Sila pastikan nama penerima sepadan sebelum melengkapkan pindahan. Sebarang transaksi ke akaun atau nombor selain atas nama pemilik yang tertera bukanlah tanggungjawab kami.","完成转账前请务必核对收款人姓名。转入非页面所示收款人名下账号或号码的任何交易，本店概不负责。"],
+  ticker:[
+    "Pastikan nama penerima sesuai sebelum menyelesaikan transfer. Segala transaksi selain atas nama pemilik yang tertera bukan tanggung jawab kami.   •   Tersedia Transfer Bank, E-Wallet, dan QRIS — pilih metode paling nyaman untuk Anda.   •   Transfer ke BRI di bawah Rp10.000? Gunakan aplikasi Qita by BRI agar lebih mudah.   •   Simpan bukti pembayaran Anda. Terima kasih telah mempercayai Fotokopi Haqqineering!",
+    "Please verify the recipient's name before completing your transfer. Any transaction outside the stated owner's name is not our responsibility.   •   Bank Transfer, E-Wallet, and QRIS are available — choose what works best for you.   •   Transferring to BRI below Rp10,000? Please use the Qita by BRI app.   •   Keep your payment receipt. Thank you for choosing Fotokopi Haqqineering!",
+    "Pastikan nama penerima sepadan sebelum melengkapkan pindahan. Sebarang transaksi selain atas nama pemilik yang tertera bukan tanggungjawab kami.   •   Pindahan Bank, E-Dompet, dan QRIS tersedia — pilih kaedah paling mudah untuk anda.   •   Pindahan ke BRI di bawah Rp10,000? Sila gunakan aplikasi Qita by BRI.   •   Simpan resit pembayaran anda. Terima kasih kerana memilih Fotokopi Haqqineering!",
+    "完成转账前请核对收款人姓名。转入非所示收款人名下的任何交易，本店概不负责。   •   支持银行转账、电子钱包及 QRIS —— 选择最适合您的付款方式。   •   向 BRI 转账低于 Rp10,000？请使用 Qita by BRI 应用。   •   请保存付款凭证。感谢选择 Fotokopi Haqqineering！"
+  ]
 };
 const LANGS = ["id","en","ms","zh"];
 

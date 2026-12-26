@@ -188,7 +188,7 @@ footer.ticker{
 .ticker-track{
   display:inline-flex;align-items:center;
   width:max-content;
-  animation:ticker-scroll 26s linear infinite;
+  animation:ticker-scroll 48s linear infinite;
   will-change:transform;
 }
 .ticker-item{
