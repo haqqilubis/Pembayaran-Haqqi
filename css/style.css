@@ -166,6 +166,52 @@ footer{margin:0;padding:16px 32px 24px}
 [data-theme="dark"] .fallback.is-maint{border-color:#b45309;background:#2d1603;color:#fde68a}
 .preview-banner{position:sticky;top:0;z-index:22;text-align:center;padding:8px 12px;margin:-12px -10px 12px;background:#f59e0b;color:#111827;font-size:12.5px;font-weight:800}
 @media (min-width:1000px){.preview-banner{margin:0;grid-column:1 / -1}}
+/* Ticker disclaimer berjalan di bagian bawah (mobile & desktop) */
+body{padding-bottom:calc(62px + env(safe-area-inset-bottom))}
+footer.ticker{
+  position:fixed;left:0;right:0;bottom:0;z-index:15;margin:0;
+  display:flex;align-items:center;gap:0;
+  background:var(--accent);color:var(--on);
+  border-top:2px solid rgba(255,255,255,.22);
+  padding:0 0 env(safe-area-inset-bottom);
+  box-shadow:0 -8px 24px -14px rgba(15,23,42,.55);
+  overflow:hidden;
+}
+.ticker-icon{
+  flex:none;display:grid;place-items:center;
+  width:42px;height:38px;
+  background:rgba(0,0,0,.18);color:var(--on);
+  border-right:1px solid rgba(255,255,255,.2);
+}
+.ticker-icon svg{width:18px;height:18px}
+.ticker-viewport{flex:1;min-width:0;overflow:hidden;white-space:nowrap;padding:9px 0}
+.ticker-track{
+  display:inline-flex;align-items:center;
+  width:max-content;
+  animation:ticker-scroll 26s linear infinite;
+  will-change:transform;
+}
+.ticker-item{
+  display:inline-block;padding-right:56px;
+  font-size:13px;font-weight:700;line-height:1.3;
+  letter-spacing:.01em;
+}
+footer.ticker:hover .ticker-track,footer.ticker:active .ticker-track{animation-play-state:paused}
+@keyframes ticker-scroll{
+  from{transform:translateX(0)}
+  to{transform:translateX(-50%)}
+}
+@media (min-width:1000px){
+  body{padding-bottom:0}
+  .sheet{padding-bottom:62px}
+  footer.ticker{grid-column:auto;padding:0}
+}
+@media (prefers-reduced-motion:reduce){
+  .ticker-viewport{white-space:normal;padding:8px 12px}
+  .ticker-track{display:block;width:auto}
+  .ticker-item{display:block;padding-right:0}
+  .ticker-item[aria-hidden="true"]{display:none}
+}
 .number{margin:0 0 12px}
 .qris-head{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:4px}
 .qris-brand{height:26px;width:auto;object-fit:contain;display:block}
@@ -179,7 +225,7 @@ footer{margin:0;padding:16px 32px 24px}
 }
 /* Penyesuaian khusus tampilan mobile */
 @media (max-width:599px){
-body{padding:calc(12px + env(safe-area-inset-top)) 10px calc(20px + env(safe-area-inset-bottom))}
+body{padding:calc(12px + env(safe-area-inset-top)) 10px calc(58px + env(safe-area-inset-bottom))}
 .sheet{padding:16px 14px;border-radius:14px}
 .sheet header{margin:-16px -14px 16px;padding:16px 14px 18px;gap:10px 12px;border-radius:13px 13px 0 0}
 header .mono-logo{width:44px;height:44px;font-size:16px;border-radius:10px}

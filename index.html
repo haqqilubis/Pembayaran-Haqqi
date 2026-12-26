@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap">
-<link rel="stylesheet" href="css/style.css?v=6">
+<link rel="stylesheet" href="css/style.css?v=10">
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
@@ -77,7 +77,15 @@
   <a class="btn" id="wa" target="_blank" rel="noopener noreferrer" hidden><svg aria-hidden="true"><use href="#i-wa"/></svg><span data-i18n="wa"></span></a>
   </div></div>
 </main>
-<footer><svg aria-hidden="true"><use href="#i-info"/></svg><p data-i18n="footer"></p></footer>
+<footer class="ticker" role="contentinfo">
+  <span class="ticker-icon" aria-hidden="true"><svg><use href="#i-info"/></svg></span>
+  <div class="ticker-viewport">
+    <div class="ticker-track">
+      <span class="ticker-item" data-i18n="footer"></span>
+      <span class="ticker-item" data-i18n="footer" aria-hidden="true"></span>
+    </div>
+  </div>
+</footer>
 <noscript><p>Aktifkan JavaScript untuk melihat informasi pembayaran.</p></noscript>
 </div>
 
