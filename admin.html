@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Kelola Pembayaran — Fotokopi Haqqineering</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="css/admin.css?v=1">
+</head>
+<body>
+<div class="adm-wrap">
+  <header class="adm-head">
+    <div class="adm-brand">
+      <div class="adm-mono" id="admMono" aria-hidden="true">FH</div>
+      <div>
+        <h1>Panel Kelola Pembayaran</h1>
+        <p class="muted" id="admSub">Atur Bank, E-Wallet, QRIS, dan status Maintenance</p>
+      </div>
+    </div>
+    <div class="adm-head-actions">
+      <a class="btn" href="index.html?preview=1" target="_blank" rel="noopener">Pratinjau</a>
+      <button type="button" class="btn icon-btn" id="admTheme" aria-label="Ganti tema">🌙</button>
+    </div>
+  </header>
+
+  <div class="adm-notice" id="draftNotice" hidden>
+    <span>Ada perubahan draf di browser ini. Agar aktif untuk semua pelanggan, buka tab <b>Export</b> lalu ganti file <code>js/config.js</code> di GitHub.</span>
+  </div>
+
+  <nav class="adm-tabs" role="tablist" aria-label="Menu pengelolaan">
+    <button type="button" role="tab" data-tab="qris" aria-selected="true">QRIS</button>
+    <button type="button" role="tab" data-tab="bank" aria-selected="false">Bank</button>
+    <button type="button" role="tab" data-tab="ewallet" aria-selected="false">E-Wallet</button>
+    <button type="button" role="tab" data-tab="settings" aria-selected="false">Pengaturan</button>
+    <button type="button" role="tab" data-tab="export" aria-selected="false">Export</button>
+  </nav>
+
+  <main class="adm-main">
+    <section class="adm-panel" id="panel-qris" role="tabpanel">
+      <div class="panel-top">
+        <div>
+          <h2>Daftar Pilihan QRIS</h2>
+          <p class="muted">Matikan sementara saat maintenance, sembunyikan, atau tambah/hapus QRIS.</p>
+        </div>
+        <button type="button" class="btn primary" data-add="qris">+ Tambah QRIS</button>
+      </div>
+      <div class="item-list" id="list-qris"></div>
+    </section>
+
+    <section class="adm-panel" id="panel-bank" role="tabpanel" hidden>
+      <div class="panel-top">
+        <div>
+          <h2>Daftar Rekening Bank</h2>
+          <p class="muted">Hidupkan/matikan sementara, ubah nomor rekening, atau tambah bank baru.</p>
+        </div>
+        <button type="button" class="btn primary" data-add="bank">+ Tambah Bank</button>
+      </div>
+      <div class="item-list" id="list-bank"></div>
+    </section>
+
+    <section class="adm-panel" id="panel-ewallet" role="tabpanel" hidden>
+      <div class="panel-top">
+        <div>
+          <h2>Daftar E-Wallet</h2>
+          <p class="muted">Atur nomor tujuan e-wallet dan status aktif/maintenance.</p>
+        </div>
+        <button type="button" class="btn primary" data-add="ewallet">+ Tambah E-Wallet</button>
+      </div>
+      <div class="item-list" id="list-ewallet"></div>
+    </section>
+
+    <section class="adm-panel" id="panel-settings" role="tabpanel" hidden>
+      <h2>Pengaturan Umum</h2>
+      <p class="muted" style="margin-bottom:16px">Informasi utama yang tampil di halaman pembayaran pelanggan.</p>
+      <form class="form-grid" id="settingsForm">
+        <label>Nama Usaha
+          <input type="text" id="setBizName" required>
+        </label>
+        <label>Monogram (2 huruf)
+          <input type="text" id="setMonogram" maxlength="4" required>
+        </label>
+        <label>Tab Awal (Default)
+          <select id="setDefaultTab">
+            <option value="bank">Transfer Bank</option>
+            <option value="ewallet">E-Wallet</option>
+            <option value="qris">QRIS</option>
+            <option value="">Tidak ada (pilih manual)</option>
+          </select>
+        </label>
+        <label>Nomor WhatsApp Konfirmasi (kosong = disembunyikan)
+          <input type="text" id="setWa" placeholder="6281234567890" inputmode="numeric">
+        </label>
+        <label class="span-2">Tagline (Bahasa Indonesia)
+          <input type="text" id="setTagId">
+        </label>
+        <label>Tagline (English)
+          <input type="text" id="setTagEn">
+        </label>
+        <label>Tagline (Melayu)
+          <input type="text" id="setTagMs">
+        </label>
+        <label class="span-2">Tagline (中文)
+          <input type="text" id="setTagZh">
+        </label>
+        <label class="span-2">Nama Merchant QRIS Default
+          <input type="text" id="setQrisMerchant">
+        </label>
+        <div class="span-2 form-actions">
+          <button type="submit" class="btn primary">Simpan Pengaturan</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="adm-panel" id="panel-export" role="tabpanel" hidden>
+      <h2>Export ke <code>js/config.js</code></h2>
+      <p class="muted" style="margin-bottom:14px">
+        Karena situs ini memakai <b>GitHub Pages</b> (statis tanpa database), setiap perubahan di sini disimpan sebagai draf di browser.
+        Agar berlaku untuk <b>semua pelanggan</b>, salin atau unduh file <code>config.js</code> di bawah lalu ganti isi file <code>js/config.js</code> di repositori GitHub Anda.
+      </p>
+      <div class="export-steps">
+        <span><b>1.</b> Klik <b>Salin config.js</b> atau <b>Download config.js</b></span>
+        <span><b>2.</b> Buka <code>js/config.js</code> di GitHub lalu paste / upload</span>
+        <span><b>3.</b> Klik <b>Commit changes</b> — otomatis live dalam ±1 menit</span>
+      </div>
+      <div class="export-actions">
+        <button type="button" class="btn primary" id="copyConfig">Salin config.js</button>
+        <button type="button" class="btn" id="downloadConfig">Download config.js</button>
+        <a class="btn" href="index.html?preview=1" target="_blank" rel="noopener">Lihat Pratinjau</a>
+        <button type="button" class="btn danger" id="resetConfig">Reset ke Bawaan</button>
+      </div>
+      <textarea id="exportBox" class="export-box" readonly spellcheck="false" aria-label="Isi file config.js"></textarea>
+    </section>
+  </main>
+
+  <footer class="adm-foot">
+    <a href="index.html">← Kembali ke halaman pembayaran</a>
+  </footer>
+</div>
+
+<div class="adm-modal" id="editModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2 id="modalTitle">Edit Item</h2>
+      <button type="button" class="btn icon-btn" id="modalClose" aria-label="Tutup">&times;</button>
+    </div>
+    <form class="form-grid" id="itemForm"></form>
+  </div>
+</div>
+
+<div class="adm-toast" id="admToast" role="status" aria-live="polite"></div>
+
+<script src="js/config.js?v=5"></script>
+<script src="js/admin.js?v=1"></script>
+</body>
+</html>
+

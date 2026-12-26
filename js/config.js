@@ -12,10 +12,14 @@ const PAYMENT_CONFIG = {
   whatsappNumber: "",   // contoh format: "628xxxxxxxxxx"; kosong = tombol disembunyikan
 
   // accountNumber = angka mentah (yang disalin); accountNumberDisplay = tampilan
+  // enabled: false = disembunyikan dari pelanggan; maintenance: true = tampil label maintenance & tombol salin dikunci
   banks: [
-    { id: "mandiri", label: "Mandiri", name: "Bank Mandiri", shortCode: "MDR", logo: "assets/logo-mandiri.png", accentColor: "#003d79", accountNumber: "1050023687381", accountNumberDisplay: "10500 2368 7381", accountHolder: ACCOUNT_HOLDER, note: "" },
+    { id: "mandiri", enabled: true, maintenance: false, maintenanceNote: "", label: "Mandiri", name: "Bank Mandiri", shortCode: "MDR", logo: "assets/logo-mandiri.png", accentColor: "#003d79", accountNumber: "1050023687381", accountNumberDisplay: "10500 2368 7381", accountHolder: ACCOUNT_HOLDER, note: "" },
     {
       id: "bri",
+      enabled: true,
+      maintenance: false,
+      maintenanceNote: "",
       label: "BRI",
       name: "Bank Rakyat Indonesia (BRI)",
       shortCode: "BRI",
@@ -40,13 +44,16 @@ const PAYMENT_CONFIG = {
         }
       }
     },
-    { id: "jago", label: "Bank Jago", name: "Bank Jago / Jago Syariah", shortCode: "JGO", logo: "assets/logo-jago.png", accentColor: "#f59e0b", accountNumber: "501121960058", accountNumberDisplay: "5011 2196 0058", accountHolder: ACCOUNT_HOLDER, note: "" },
-    { id: "blu", label: "Blu By / BCA Digital", name: "Blu By / BCA Digital", shortCode: "BLU", logo: "assets/logo-bca-digital.png", accentColor: "#0060af", accountNumber: "002464483659", accountNumberDisplay: "0024 6448 3659", accountHolder: ACCOUNT_HOLDER, note: "" }
+    { id: "jago", enabled: true, maintenance: false, maintenanceNote: "", label: "Bank Jago", name: "Bank Jago / Jago Syariah", shortCode: "JGO", logo: "assets/logo-jago.png", accentColor: "#f59e0b", accountNumber: "501121960058", accountNumberDisplay: "5011 2196 0058", accountHolder: ACCOUNT_HOLDER, note: "" },
+    { id: "blu", enabled: true, maintenance: false, maintenanceNote: "", label: "Blu By / BCA Digital", name: "Blu By / BCA Digital", shortCode: "BLU", logo: "assets/logo-bca-digital.png", accentColor: "#0060af", accountNumber: "002464483659", accountNumberDisplay: "0024 6448 3659", accountHolder: ACCOUNT_HOLDER, note: "" }
   ],
   // E-Wallet disatukan dalam 1 nomor tujuan
   ewallets: [
     {
       id: "ewallet-all",
+      enabled: true,
+      maintenance: false,
+      maintenanceNote: "",
       name: "GoPay, DANA, ShopeePay",
       shortCode: "EW",
       logos: [
@@ -67,6 +74,9 @@ const PAYMENT_CONFIG = {
     items: [
       {
         id: "qris-gopay",
+        enabled: true,
+        maintenance: false,
+        maintenanceNote: "",
         name: "QRIS GoPay",
         shortCode: "GP",
         logo: "assets/logo-gopay.png",
@@ -78,6 +88,9 @@ const PAYMENT_CONFIG = {
       },
       {
         id: "qris-mandiri",
+        enabled: true,
+        maintenance: false,
+        maintenanceNote: "",
         name: "QRIS Mandiri",
         shortCode: "MDR",
         logo: "assets/logo-mandiri.png",

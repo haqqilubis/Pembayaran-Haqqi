@@ -1,10 +1,24 @@
 (function () {
   "use strict";
-  const C = PAYMENT_CONFIG, Q = C.qris || {};
+  const params = new URLSearchParams(location.search);
+  const isEnabled = item => item && item.enabled !== false;
+  const isMaint = item => item && item.maintenance === true;
+  let isPreview = false;
+  let activeConfig = PAYMENT_CONFIG;
+  if (params.get("preview") === "1") {
+    try {
+      const draft = JSON.parse(localStorage.getItem("fh-config-draft") || "null");
+      if (draft && typeof draft === "object" && draft.businessName) {
+        activeConfig = draft;
+        isPreview = true;
+      }
+    } catch (e) {}
+  }
+  const C = activeConfig, Q = C.qris || {};
   const TABS = ["bank", "ewallet", "qris"];
   const GROUPS = {
-    bank:    { list: C.banks || [],    raw: "accountNumber", show: "accountNumberDisplay", label: "Nomor rekening", method: "Transfer Bank" },
-    ewallet: { list: C.ewallets || [], raw: "phoneNumber",   show: "phoneNumberDisplay",   label: "Nomor tujuan",   method: "E-Wallet" }
+    bank:    { list: (C.banks || []).filter(isEnabled),    raw: "accountNumber", show: "accountNumberDisplay", label: "Nomor rekening", method: "Transfer Bank" },
+    ewallet: { list: (C.ewallets || []).filter(isEnabled), raw: "phoneNumber",   show: "phoneNumberDisplay",   label: "Nomor tujuan",   method: "E-Wallet" }
   };
   const $ = id => document.getElementById(id);
   const timers = new WeakMap();
@@ -19,8 +33,10 @@
     } catch (e) { return null; }
   }
 
-  const qrisItems = Array.isArray(Q.items) && Q.items.length ? Q.items : [{
+  const rawQrisItems = Array.isArray(Q.items) && Q.items.length ? Q.items : [{
     id: "qris-default",
+    enabled: true,
+    maintenance: false,
     name: "QRIS",
     shortCode: "QR",
     merchantName: Q.merchantName || C.businessName,
@@ -28,15 +44,17 @@
     imageSrc: Q.imageSrc || "",
     note: Q.note || ""
   }];
-  const currentQris = () => qrisItems.find(q => q.id === state.selectedQrisId) || qrisItems[0];
+  const qrisItems = rawQrisItems.filter(isEnabled);
+  const firstActive = list => (list.find(x => !isMaint(x)) || list[0] || {}).id;
+  const currentQris = () => qrisItems.find(q => q.id === state.selectedQrisId) || qrisItems[0] || null;
 
   // Satu-satunya sumber kebenaran
   const state = {
     activeTab: TABS.includes(C.defaultTab) ? C.defaultTab : null,
-    selectedProviderByTab: { bank: GROUPS.bank.list[0]?.id, ewallet: GROUPS.ewallet.list[0]?.id },
-    selectedQrisId: qrisItems[0]?.id,
+    selectedProviderByTab: { bank: firstActive(GROUPS.bank.list), ewallet: firstActive(GROUPS.ewallet.list) },
+    selectedQrisId: firstActive(qrisItems),
     theme: store() === "dark" ? "dark" : "light",
-    lang: [new URLSearchParams(location.search).get("lang"), store(null, "fh-lang")].find(l => LANGS.includes(l)) || "id",
+    lang: [params.get("lang"), store(null, "fh-lang")].find(l => LANGS.includes(l)) || "id",
     qris: "empty"   // empty | loading | ok | error
   };
 
@@ -56,15 +74,27 @@
     $("bill").setAttribute("aria-label", t("total"));
     $("tagline").textContent = tx(C.tagline);
     const q = currentQris();
-    $("qrNote").textContent = tx(q.note || Q.note);
-    $("qrImg").alt = t("qrCode") + " " + (q.name || "QRIS") + " " + (q.merchantName || Q.merchantName || C.businessName);
+    if (q) {
+      $("qrNote").textContent = isMaint(q) ? "" : tx(q.note || Q.note);
+      $("qrImg").alt = t("qrCode") + " " + (q.name || "QRIS") + " " + (q.merchantName || Q.merchantName || C.businessName);
+    } else {
+      $("qrNote").textContent = "";
+      $("qrImg").alt = "QRIS";
+    }
+    const pv = $("previewBanner");
+    if (pv) pv.textContent = t("previewBanner");
+    document.querySelectorAll(".maint-tag").forEach(n => n.textContent = t("maintShort"));
     $("qrisProviders").setAttribute("aria-label", t("choose"));
     $("gateClose").setAttribute("aria-label", t("close"));
     Object.keys(views).forEach(k => {
-      views[k].list.setAttribute("aria-label", t("choose"));
-      views[k].numLabel.textContent = t(k === "bank" ? "accNo" : "phone");
-      views[k].holderLabel.textContent = t("holder");
+      const v = views[k];
+      if (!v) return;
+      v.list.setAttribute("aria-label", t("choose"));
+      v.numLabel.textContent = t(k === "bank" ? "accNo" : "phone");
+      v.holderLabel.textContent = t("holder");
+      v.key = null;
     });
+    document.querySelectorAll(".empty-msg").forEach(n => n.textContent = t("none"));
   }
 
   function el(tag, cls, text) {
@@ -84,8 +114,7 @@
   }
   const color = c => /^#[0-9a-f]{3,8}$/i.test(c) ? c : "#334155";
 
-  // Parameter tagihan
-  const params = new URLSearchParams(location.search);
+  // Parameter tagihan (params sudah dibuat di atas)
   const rawAmount = (params.get("nominal") ?? params.get("amount") ?? "").trim();
   const amount = /^\d{1,10}$/.test(rawAmount) && +rawAmount >= 1 && +rawAmount <= 1e9 ? +rawAmount : null;
   const note = (params.get("catatan") ?? params.get("note") ?? "").replace(/[\u0000-\u001f\u007f\u202a-\u202e]/g, " ").trim().slice(0, 140);
@@ -102,12 +131,17 @@
   }
   function build(tab) {
     const g = GROUPS[tab], panel = $("panel-" + tab);
-    if (!g.list.length) { panel.appendChild(Object.assign(el("p", "muted"), { textContent: t("none") })); return; }
+    if (!g.list.length) {
+      const empty = el("p", "muted center empty-msg", t("none"));
+      panel.appendChild(empty);
+      return;
+    }
     const list = el("div", "providers");
     list.setAttribute("role", "group");
     const buttons = g.list.map(p => {
       const b = el("button");
       b.type = "button";
+      if (isMaint(p)) b.classList.add("is-maint");
       Object.assign(b.dataset, { action: "provider", tab: tab, id: p.id });
       if (p.logo) {
         const badge = el("span", "badge badge-logo");
@@ -118,6 +152,7 @@
         badge.style.setProperty("--p", color(p.accentColor));
         b.append(badge, el("span", "provider-name", p.label || p.name));
       }
+      if (isMaint(p)) b.appendChild(el("span", "maint-tag", t("maintShort")));
       list.appendChild(b);
       return b;
     });
@@ -129,9 +164,12 @@
     const logoWrap = el("div", "detail-logos");
     const name = el("h2"), number = el("span", "number"), holder = el("b"), memo = el("p", "muted detail-memo");
     const numLabel = el("p", "muted"), holderLabel = el("span", "muted");
+    const maintBox = el("div", "maint-box");
+    maintBox.setAttribute("role", "status");
+    maintBox.hidden = true;
     headText.append(name, numLabel);
     head.append(headText, logoWrap);
-    info.append(head, number);
+    info.append(head, maintBox, number);
     const copy = el("button", "primary copy");
     copy.type = "button";
     copy.dataset.action = "copy";
@@ -142,15 +180,17 @@
     who.append(holderLabel, holder);
     card.append(info, who, copy, memo);
     panel.append(list, card);
-    views[tab] = { list, numLabel, holderLabel, buttons, card, logoWrap, name, number, holder, memo, copy, key: null };
+    views[tab] = { list, numLabel, holderLabel, buttons, card, logoWrap, name, number, holder, memo, maintBox, who, copy, key: null };
   }
   function buildQris() {
     const box = $("qrisProviders");
+    box.replaceChildren();
     if (qrisItems.length <= 1) { box.hidden = true; return; }
     box.hidden = false;
     qrisItems.forEach(q => {
       const b = el("button");
       b.type = "button";
+      if (isMaint(q)) b.classList.add("is-maint");
       Object.assign(b.dataset, { action: "qris", id: q.id });
       if (q.logo) {
         const badge = el("span", "badge badge-logo");
@@ -161,12 +201,30 @@
         badge.style.setProperty("--p", color(q.accentColor));
         b.append(badge, el("span", "provider-name", q.name));
       }
+      if (isMaint(q)) b.appendChild(el("span", "maint-tag", t("maintShort")));
       box.appendChild(b);
     });
   }
   function applyQris(force) {
     const q = currentQris(), img = $("qrImg");
+    if (!q) {
+      $("merchant").textContent = Q.merchantName || C.businessName;
+      $("qrNote").textContent = "";
+      $("nmidRow").hidden = true;
+      state.qris = "none";
+      img.removeAttribute("src");
+      delete img.dataset.src;
+      return;
+    }
     $("merchant").textContent = q.merchantName || Q.merchantName || C.businessName;
+    if (isMaint(q)) {
+      $("qrNote").textContent = "";
+      $("nmidRow").hidden = true;
+      state.qris = "maint";
+      img.removeAttribute("src");
+      delete img.dataset.src;
+      return;
+    }
     $("qrNote").textContent = tx(q.note || Q.note);
     if (q.nmid) {
       $("nmidRow").hidden = false;
@@ -234,9 +292,22 @@
         v.logoWrap.hidden = true;
       }
       v.name.textContent = p.name;
+      const maint = isMaint(p);
+      v.card.classList.toggle("is-maint", maint);
+      v.maintBox.hidden = !maint;
+      v.maintBox.replaceChildren();
+      if (maint) {
+        const strong = el("strong", "", t("maintWarn"));
+        const msg = el("span", "", tx(p.maintenanceNote) || t("maintMsg"));
+        v.maintBox.append(strong, msg);
+      }
+      v.number.hidden = maint;
+      v.who.hidden = maint;
+      v.copy.hidden = maint;
+      v.numLabel.hidden = maint;
       v.number.textContent = p[g.show] || p[g.raw];
       v.holder.textContent = p.accountHolder;
-      const memoText = tx(p.note);
+      const memoText = maint ? "" : tx(p.note);
       v.memo.replaceChildren();
       if (memoText) {
         v.memo.append(memoText);
@@ -249,19 +320,22 @@
         }
       }
       v.memo.hidden = !memoText;
-      v.copy.copyValue = String(p[g.raw]).replace(/\D/g, "");
+      v.copy.copyValue = maint ? "" : String(p[g.raw]).replace(/\D/g, "");
       v.copy.sourceEl = v.number;
       v.copy.setAttribute("aria-label", t("copy") + " " + t(tab === "bank" ? "accNo" : "phone") + " " + p.name);
     });
 
+    const curQ = currentQris();
     $("qrisProviders").querySelectorAll("button").forEach(b => {
-      b.setAttribute("aria-pressed", String(b.dataset.id === currentQris().id));
+      b.setAttribute("aria-pressed", String(curQ && b.dataset.id === curQ.id));
     });
     const ok = state.qris === "ok";
+    const isQMaint = state.qris === "maint";
     $("qrFrame").hidden = !ok;
     $("qrFallback").hidden = ok;
+    $("qrFallback").classList.toggle("is-maint", isQMaint);
     $("zoomBtn").disabled = $("dlBtn").disabled = !ok;
-    $("qrMsg").textContent = ok ? "" : t(state.qris);
+    $("qrMsg").textContent = ok ? "" : isQMaint ? (tx(curQ && curQ.maintenanceNote) || t("maintQrisMsg")) : t(state.qris);
     renderWhatsApp();
   }
 
@@ -272,7 +346,7 @@
     const p = GROUPS[tab] && current(tab);
     const lines = [t("hello") + C.businessName, t("method") + ": " + (GROUPS[tab] ? t(tab) : "QRIS")];
     if (p) lines.push(t("provider") + ": " + p.name);
-    else if (tab === "qris" && currentQris().name) lines.push(t("provider") + ": " + currentQris().name);
+    else if (tab === "qris" && currentQris() && currentQris().name) lines.push(t("provider") + ": " + currentQris().name);
     if (amount) lines.push(t("amount") + ": " + rupiah(amount));
     if (note) lines.push(t("note") + ": " + note);
     wa.href = "https://wa.me/" + num + "?text=" + encodeURIComponent(lines.join("\n"));
@@ -422,6 +496,11 @@
   window.addEventListener("hashchange", () => { readHash(); render(); });
 
   /* ---------- Inisialisasi ---------- */
+  if (isPreview) {
+    const pv = el("div", "preview-banner", t("previewBanner"));
+    pv.id = "previewBanner";
+    document.body.prepend(pv);
+  }
   $("monogram").textContent = C.monogram;
   $("bizName").textContent = C.businessName;
   

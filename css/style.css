@@ -155,6 +155,17 @@ footer{margin:0;padding:16px 32px 24px}
 .detail-logo[alt="GoPay"]{height:34px}
 .detail-memo{margin-top:10px;line-height:1.45}
 .detail-memo-link{color:var(--accent);font-weight:700;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
+.providers button.is-maint{position:relative;flex-wrap:wrap;opacity:.72;border-style:dashed}
+.maint-tag{display:inline-flex;align-items:center;padding:2px 6px;border-radius:999px;background:#fef3c7;color:#92400e;font-size:10px;font-weight:800;letter-spacing:.02em;line-height:1.2;margin-left:auto}
+[data-theme="dark"] .maint-tag{background:#451a03;color:#fde68a}
+.detail.is-maint{border-top-color:#d97706}
+.maint-box{display:grid;gap:4px;padding:12px 14px;border-radius:10px;background:#fffbeb;border:1px solid #fcd34d;color:#92400e;font-size:13px;line-height:1.45}
+.maint-box strong{font-size:13.5px}
+[data-theme="dark"] .maint-box{background:#2d1603;border-color:#b45309;color:#fde68a}
+.fallback.is-maint{border-color:#f59e0b;background:#fffbeb;color:#92400e}
+[data-theme="dark"] .fallback.is-maint{border-color:#b45309;background:#2d1603;color:#fde68a}
+.preview-banner{position:sticky;top:0;z-index:22;text-align:center;padding:8px 12px;margin:-12px -10px 12px;background:#f59e0b;color:#111827;font-size:12.5px;font-weight:800}
+@media (min-width:1000px){.preview-banner{margin:0;grid-column:1 / -1}}
 .number{margin:0 0 12px}
 .qris-head{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:4px}
 .qris-brand{height:26px;width:auto;object-fit:contain;display:block}
