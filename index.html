@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap">
-<link rel="stylesheet" href="css/style.css?v=20">
+<link rel="stylesheet" href="css/style.css?v=22">
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
@@ -20,8 +20,6 @@
 <symbol id="i-zoom" viewBox="0 0 24 24"><path d="M17 11a6 6 0 11-12 0 6 6 0 0112 0zM16 16l5 5M8 11h6M11 8v6"/></symbol>
 <symbol id="i-wa" viewBox="0 0 24 24"><path d="M3 21l1.6-4.8A9 9 0 118 19.500L3 21zM9 8c0 4 3 7 7 7l1-2-3-1-1 1c-1-.5-2-1.500-2.500-2.500l1-1-1-2.500z"/></symbol>
 <symbol id="i-info" viewBox="0 0 24 24"><path d="M21 12a9 9 0 11-18 0 9 9 0 0118 0zM12 11v5M12 8h.01"/></symbol>
-<symbol id="i-sun" viewBox="0 0 24 24"><path d="M16 12a4 4 0 11-8 0 4 4 0 018 0zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.500 1.500M17.500 17.500L19 19M19 5l-1.500 1.500M6.500 17.500L5 19"/></symbol>
-<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.500A8.500 8.500 0 019.500 4a8.500 8.500 0 1010.500 10.500z"/></symbol>
 </svg>
 
 <div class="wrap">
@@ -32,7 +30,6 @@
     <div><h1 id="bizName"></h1><p class="muted" id="tagline"></p></div>
     <div class="ctrl">
       <button type="button" id="lang" aria-haspopup="dialog"></button>
-      <button class="icon-btn" id="themeBtn" data-action="theme" type="button"><svg aria-hidden="true"><use href="#i-moon"/></svg></button>
     </div>
   </header>
 
@@ -60,12 +57,30 @@
     <div class="intl-qr">
       <p class="muted intl-qr-label" data-i18n="intlQr"></p>
       <div class="intl-qr-grid">
-        <span class="intl-qr-item" title="DuitNow QR (Malaysia)"><img src="assets/qr-duitnow.png" alt="DuitNow QR" loading="lazy"></span>
-        <span class="intl-qr-item" title="SGQR+ (Singapore)"><img src="assets/qr-sgqr.png" alt="SGQR+" loading="lazy"></span>
-        <span class="intl-qr-item" title="THAI QR PAYMENT (Thailand)"><img src="assets/qr-thaiqr.png" alt="THAI QR PAYMENT" loading="lazy"></span>
-        <span class="intl-qr-item" title="Alipay (China)"><img src="assets/qr-alipay.png" alt="Alipay" loading="lazy"></span>
-        <span class="intl-qr-item" title="KFTC (South Korea)"><img src="assets/qr-kftc.png" alt="KFTC" loading="lazy"></span>
-        <span class="intl-qr-item" title="JPQR Global (Japan)"><img src="assets/qr-jpqr.png" alt="JPQR Global" loading="lazy"></span>
+        <div class="intl-qr-card" title="DuitNow QR (Malaysia)">
+          <span class="intl-qr-item"><img src="assets/qr-duitnow.png" alt="DuitNow QR" loading="lazy"></span>
+          <span class="intl-qr-country"><svg class="flag" viewBox="0 0 28 18" aria-hidden="true"><rect width="28" height="18" fill="#cc0001"/><rect y="2.57" width="28" height="2.57" fill="#fff"/><rect y="7.71" width="28" height="2.57" fill="#fff"/><rect y="12.86" width="28" height="2.57" fill="#fff"/><rect width="14" height="10.28" fill="#010066"/><circle cx="6.2" cy="5.14" r="3" fill="#ffcc00"/><circle cx="7.1" cy="5.14" r="2.5" fill="#010066"/><circle cx="9.8" cy="5.14" r="1.4" fill="#ffcc00"/></svg><span data-i18n="cMy">Malaysia</span></span>
+        </div>
+        <div class="intl-qr-card" title="SGQR+ (Singapore)">
+          <span class="intl-qr-item"><img src="assets/qr-sgqr.png" alt="SGQR+" loading="lazy"></span>
+          <span class="intl-qr-country"><svg class="flag" viewBox="0 0 28 18" aria-hidden="true"><rect width="28" height="9" fill="#ef3340"/><rect y="9" width="28" height="9" fill="#fff"/><circle cx="6.4" cy="4.5" r="2.8" fill="#fff"/><circle cx="7.3" cy="4.5" r="2.3" fill="#ef3340"/><circle cx="9.2" cy="3.1" r=".55" fill="#fff"/><circle cx="10.6" cy="4.2" r=".55" fill="#fff"/><circle cx="10" cy="5.8" r=".55" fill="#fff"/><circle cx="8.4" cy="5.8" r=".55" fill="#fff"/><circle cx="7.8" cy="4.2" r=".55" fill="#fff"/></svg><span data-i18n="cSg">Singapura</span></span>
+        </div>
+        <div class="intl-qr-card" title="THAI QR PAYMENT (Thailand)">
+          <span class="intl-qr-item"><img src="assets/qr-thaiqr.png" alt="THAI QR PAYMENT" loading="lazy"></span>
+          <span class="intl-qr-country"><svg class="flag" viewBox="0 0 28 18" aria-hidden="true"><rect width="28" height="18" fill="#a51931"/><rect y="3" width="28" height="12" fill="#f4f5f8"/><rect y="6" width="28" height="6" fill="#2d2a4a"/></svg><span data-i18n="cTh">Thailand</span></span>
+        </div>
+        <div class="intl-qr-card" title="Alipay (China)">
+          <span class="intl-qr-item"><img src="assets/qr-alipay.png" alt="Alipay" loading="lazy"></span>
+          <span class="intl-qr-country"><svg class="flag" viewBox="0 0 28 18" aria-hidden="true"><rect width="28" height="18" fill="#de2910"/><polygon points="5.2,2.2 6,4.6 8.5,4.6 6.5,6.1 7.2,8.5 5.2,7 3.2,8.5 3.9,6.1 1.9,4.6 4.4,4.6" fill="#ffde00"/><circle cx="10.2" cy="2.6" r=".8" fill="#ffde00"/><circle cx="11.6" cy="4.3" r=".8" fill="#ffde00"/><circle cx="11.4" cy="6.6" r=".8" fill="#ffde00"/><circle cx="9.8" cy="8.2" r=".8" fill="#ffde00"/></svg><span data-i18n="cCn">China</span></span>
+        </div>
+        <div class="intl-qr-card" title="KFTC (South Korea)">
+          <span class="intl-qr-item"><img src="assets/qr-kftc.png" alt="KFTC" loading="lazy"></span>
+          <span class="intl-qr-country"><svg class="flag" viewBox="0 0 28 18" aria-hidden="true"><rect width="28" height="18" fill="#fff"/><path d="M14 9a4.5 4.5 0 1 1 0-.01" fill="#cd2e3a"/><path d="M9.5 9a4.5 4.5 0 0 0 9 0a2.25 2.25 0 0 0-4.5 0a2.25 2.25 0 0 1-4.5 0z" fill="#0047a0"/><g fill="#111"><rect x="4" y="3" width="4.2" height="1" transform="rotate(-35 6 3.5)"/><rect x="4.8" y="4.5" width="4.2" height="1" transform="rotate(-35 6.8 5)"/><rect x="20" y="3" width="4.2" height="1" transform="rotate(35 22 3.5)"/><rect x="19.2" y="4.5" width="4.2" height="1" transform="rotate(35 21.2 5)"/><rect x="4" y="13.5" width="4.2" height="1" transform="rotate(35 6 14)"/><rect x="19.8" y="13.5" width="4.2" height="1" transform="rotate(-35 21.8 14)"/></g></svg><span data-i18n="cKr">Korea Selatan</span></span>
+        </div>
+        <div class="intl-qr-card" title="JPQR Global (Japan)">
+          <span class="intl-qr-item"><img src="assets/qr-jpqr.png" alt="JPQR Global" loading="lazy"></span>
+          <span class="intl-qr-country"><svg class="flag" viewBox="0 0 28 18" aria-hidden="true"><rect width="28" height="18" fill="#fff"/><circle cx="14" cy="9" r="5" fill="#bc002d"/></svg><span data-i18n="cJp">Jepang</span></span>
+        </div>
       </div>
     </div>
     <div class="qris-head">
@@ -129,7 +144,7 @@
 
 <script src="js/config.js?v=14"></script>
 <script src="js/supabase-config.js?v=2"></script>
-<script src="js/i18n.js?v=14"></script>
-<script src="js/app.js?v=19"></script>
+<script src="js/i18n.js?v=21"></script>
+<script src="js/app.js?v=22"></script>
 </body>
 </html>

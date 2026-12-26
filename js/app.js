@@ -56,7 +56,7 @@
     activeTab: TABS.includes(C.defaultTab) ? C.defaultTab : null,
     selectedProviderByTab: { bank: firstActive(GROUPS.bank.list), ewallet: firstActive(GROUPS.ewallet.list) },
     selectedQrisId: firstActive(qrisItems),
-    theme: store() === "dark" ? "dark" : "light",
+    theme: "light",
     lang: [params.get("lang"), store(null, "fh-lang")].find(l => LANGS.includes(l)) || "id",
     qris: "empty"   // empty | loading | ok | error
   };
@@ -170,11 +170,9 @@
       root.removeProperty("--tint");
       return;
     }
-    const isDark = state.theme === "dark";
-    const accentRgb = isDark && luminance(rgb) < 0.2 ? mixRgb(rgb, [255, 255, 255], 0.30) : rgb;
-    const onColor = luminance(accentRgb) > 0.36 ? "#0f172a" : "#ffffff";
-    const tint = "rgba(" + accentRgb.join(",") + "," + (isDark ? "0.24" : "0.10") + ")";
-    root.setProperty("--accent", toHex(accentRgb));
+    const onColor = luminance(rgb) > 0.4 ? "#0f172a" : "#ffffff";
+    const tint = "rgba(" + rgb.join(",") + ",0.10)";
+    root.setProperty("--accent", toHex(rgb));
     root.setProperty("--on", onColor);
     root.setProperty("--tint", tint);
   }
@@ -320,9 +318,7 @@
   const current = tab => GROUPS[tab].list.find(p => p.id === state.selectedProviderByTab[tab]) || GROUPS[tab].list[0];
 
   function render() {
-    document.documentElement.dataset.theme = state.theme;
-    $("themeBtn").setAttribute("aria-label", t(state.theme === "dark" ? "light" : "dark"));
-    $("themeBtn").querySelector("use").setAttribute("href", state.theme === "dark" ? "#i-sun" : "#i-moon");
+    document.documentElement.dataset.theme = "light";
     TABS.forEach((t, i) => {
       const on = state.activeTab === t, tabEl = $("tab-" + t);
       tabEl.setAttribute("aria-selected", String(on));
@@ -532,7 +528,6 @@
     else if (action === "provider") { state.selectedProviderByTab[tab] = id; render(); }
     else if (action === "qris") { state.selectedQrisId = id; applyQris(false); render(); }
     else if (action === "copy") copy(btn);
-    else if (action === "theme") { state.theme = state.theme === "dark" ? "light" : "dark"; store(state.theme); render(); }
     else if (action === "zoom") openZoom(btn);
     else if (action === "download") download(btn);
     else if (action === "close") closeZoom();

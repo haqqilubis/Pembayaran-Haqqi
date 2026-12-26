@@ -1,7 +1,6 @@
 (function () {
   "use strict";
   const DRAFT_KEY = "fh-config-draft";
-  const THEME_KEY = "fh-theme";
   const SESSION_KEY = "fh-sb-session";
   const AUTO_PUB_KEY = "fh-auto-pub";
   const $ = id => document.getElementById(id);
@@ -51,8 +50,6 @@
   }
 
   let { data: cfg, hasDraft } = loadDraft();
-  let theme = "light";
-  try { theme = localStorage.getItem(THEME_KEY) === "dark" ? "dark" : "light"; } catch (e) {}
   let toastTimer, editing = null;
 
   function toast(msg) {
@@ -210,16 +207,7 @@
   }
 
   function applyTheme() {
-    document.documentElement.dataset.theme = theme;
-    const icon = $("admThemeIcon");
-    if (icon) {
-      icon.setAttribute(
-        "d",
-        theme === "dark"
-          ? "M16 12a4 4 0 11-8 0 4 4 0 018 0zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"
-          : "M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.5z"
-      );
-    }
+    document.documentElement.dataset.theme = "light";
   }
 
   function renderList(kind) {
@@ -725,12 +713,6 @@
   $("modalClose").addEventListener("click", closeModal);
   $("editModal").addEventListener("click", e => { if (e.target === $("editModal")) closeModal(); });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("editModal").hidden) closeModal(); });
-
-  $("admTheme").addEventListener("click", () => {
-    theme = theme === "dark" ? "light" : "dark";
-    try { localStorage.setItem(THEME_KEY, theme); } catch (e) {}
-    applyTheme();
-  });
 
   $("copyConfig").addEventListener("click", async () => {
     const text = generateConfigJS();

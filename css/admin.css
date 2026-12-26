@@ -17,25 +17,6 @@
   --bad:#b42318;
   --bad-bg:#fef3f2;
 }
-[data-theme="dark"]{
-  color-scheme:dark;
-  --bg:#0b1120;
-  --card:#131c2f;
-  --soft:#1a253b;
-  --text:#f1f5f9;
-  --muted:#b6c2d4;
-  --line:#31405c;
-  --accent:#a5b4fc;
-  --on:#111440;
-  --tint:#23285a;
-  --ok:#75e0a7;
-  --ok-bg:#052e16;
-  --warn:#fde68a;
-  --warn-bg:#2d1603;
-  --warn-line:#b45309;
-  --bad:#fda29b;
-  --bad-bg:#3b0d0c;
-}
 *{box-sizing:border-box;margin:0;padding:0}
 [hidden]{display:none!important}
 body{
@@ -79,7 +60,6 @@ code{
 .tab-count{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:18px;padding:0 5px;margin-left:3px;border-radius:999px;font-size:11px;font-weight:800;background:var(--soft);color:var(--muted)}
 .adm-tabs button[aria-selected="true"] .tab-count{background:rgba(255,255,255,.22);color:var(--on)}
 .tab-count.has-maint{background:#fef3c7;color:#92400e}
-[data-theme="dark"] .tab-count.has-maint{background:#451a03;color:#fde68a}
 .adm-notice{
   padding:10px 14px;border-radius:10px;font-size:13px;
   background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--warn);
