@@ -8,7 +8,17 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap">
-<link rel="stylesheet" href="css/admin.css?v=11">
+<link rel="stylesheet" href="css/admin.css?v=13">
+<script>
+try {
+  var s = JSON.parse(localStorage.getItem("fh-sb-session") || "null");
+  var last = Number(localStorage.getItem("fh-last-active") || 0);
+  var expired = last > 0 && (Date.now() - last >= 15 * 60 * 1000);
+  if (!s || !s.access_token || expired) document.documentElement.classList.add("is-login-open");
+} catch (e) {
+  document.documentElement.classList.add("is-login-open");
+}
+</script>
 </head>
 <body>
 <div class="adm-wrap">
@@ -179,8 +189,8 @@
     <section class="adm-panel" id="panel-export" role="tabpanel" hidden>
       <h2>Export ke <code>js/config.js</code></h2>
       <p class="muted" style="margin-bottom:14px">
-        Karena situs ini memakai <b>GitHub Pages</b> (statis tanpa database), setiap perubahan di sini disimpan sebagai draf di browser.
-        Agar berlaku untuk <b>semua pelanggan</b>, salin atau unduh file <code>config.js</code> di bawah lalu ganti isi file <code>js/config.js</code> di repositori GitHub Anda.
+        Panel ini sudah terhubung <b>live ke Supabase</b> (perubahan otomatis aktif untuk semua pelanggan saat <b>Auto-Live</b> menyala).
+        Gunakan tab <b>Export</b> ini sebagai <b>cadangan (backup)</b> atau jika suatu saat ingin memperbarui file statis <code>js/config.js</code> di GitHub secara manual.
       </p>
       <div class="export-steps">
         <span><b>1.</b> Klik <b>Salin config.js</b> atau <b>Download config.js</b></span>
@@ -322,7 +332,7 @@
 
 <script src="js/config.js?v=14"></script>
 <script src="js/supabase-config.js?v=2"></script>
-<script src="js/admin.js?v=12"></script>
+<script src="js/admin.js?v=15"></script>
 </body>
 </html>
 

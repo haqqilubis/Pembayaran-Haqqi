@@ -21,6 +21,14 @@
     if (localStorage.getItem(AUTO_PUB_KEY) === "0") autoPublish = false;
   } catch (e) {}
 
+  function isSafeImgSrc(src) {
+    const s = String(src || "").trim();
+    if (!s) return false;
+    if (/^data:image\/(png|jpe?g|webp|gif);base64,/i.test(s)) return true;
+    if (/^https?:\/\//i.test(s)) return true;
+    return !/^[a-z][a-z0-9+.-]*:/i.test(s);
+  }
+
   function el(tag, cls, text) {
     const node = document.createElement(tag);
     if (cls) node.className = cls;
@@ -55,7 +63,7 @@
   }
 
   let { data: cfg, hasDraft } = loadDraft();
-  let toastTimer, editing = null, pendingDelete = null;
+  let toastTimer, editing = null, pendingDelete = null, hasRenderedOnce = false;
   const UNDO_WINDOW_MS = 6500;
 
   function toast(msg, opts) {
@@ -127,6 +135,10 @@
       token.timer = setTimeout(() => {
         if (pendingDelete !== token) return;
         pendingDelete = null;
+        if (!autoPublish) {
+          setLiveStatus("busy", "Perubahan lokal belum dipublish — klik Publish Live");
+          return;
+        }
         pushToSupabase(false);
       }, UNDO_WINDOW_MS);
     }
@@ -161,7 +173,7 @@
   }
 
   function openQrPreview(item) {
-    if (!item || !item.imageSrc) return;
+    if (!item || !isSafeImgSrc(item.imageSrc)) return;
     $("qrPreviewTitle").textContent = item.name || "Pratinjau QRIS";
     $("qrPreviewImg").src = item.imageSrc;
     $("qrPreviewImg").alt = "QRIS " + (item.name || "");
@@ -232,6 +244,7 @@
 
   function setLoginVisible(show) {
     $("loginModal").hidden = !show;
+    document.documentElement.classList.toggle("is-login-open", show);
     document.body.classList.toggle("is-login-open", show);
     if (show) {
       setTimeout(() => {
@@ -241,8 +254,21 @@
     }
   }
 
+  function revokeSupabaseSession(token) {
+    if (!sbEnabled || !token) return;
+    try {
+      fetch(sbUrl + "/auth/v1/logout", {
+        method: "POST",
+        keepalive: true,
+        headers: { apikey: sbKey, Authorization: "Bearer " + token }
+      }).catch(() => {});
+    } catch (e) {}
+  }
+
   function performLogout(reason) {
+    const prevToken = sbSession && sbSession.access_token;
     clearPendingDeleteTimer();
+    if (reason === "manual" && prevToken) revokeSupabaseSession(prevToken);
     saveSession(null);
     stopIdleWatch();
     if (typeof closeModal === "function" && !$("editModal").hidden) closeModal();
@@ -257,6 +283,11 @@
       errEl.classList.add("is-warn");
       errEl.hidden = false;
       toast("Otomatis keluar karena tidak ada aktivitas.");
+    } else if (reason === "expired") {
+      errEl.textContent = "Sesi login telah habis. Silakan masuk ulang.";
+      errEl.classList.add("is-warn");
+      errEl.hidden = false;
+      toast("Sesi habis — silakan login ulang.");
     } else {
       errEl.hidden = true;
       toast("Berhasil keluar");
@@ -323,6 +354,10 @@
 
   async function pullFromSupabase() {
     if (!sbEnabled) return;
+    if (pendingDelete || hasDraft) {
+      setLiveStatus("busy", "Ada draf lokal belum dipublish — klik Publish Live");
+      return;
+    }
     try {
       const res = await fetch(sbUrl + "/rest/v1/payment_settings?id=eq.main&select=config", {
         cache: "no-store",
@@ -332,6 +367,10 @@
       const rows = await res.json();
       const remoteCfg = rows && rows[0] && rows[0].config;
       if (remoteCfg && typeof remoteCfg === "object" && remoteCfg.businessName) {
+        if (pendingDelete || hasDraft) {
+          setLiveStatus("busy", "Ada draf lokal belum dipublish — klik Publish Live");
+          return;
+        }
         cfg = normalizeConfig(remoteCfg);
         hasDraft = false;
         try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
@@ -347,8 +386,7 @@
     if (!sbEnabled) return false;
     const token = await getValidToken();
     if (!token) {
-      setLoginVisible(true);
-      setLiveStatus("err", "Sesi habis — silakan login ulang");
+      performLogout("expired");
       return false;
     }
     const payload = JSON.stringify({ id: "main", config: cfg, updated_at: new Date().toISOString() });
@@ -440,15 +478,19 @@
       box.appendChild(el("div", "empty-state", "Belum ada item. Klik tombol + Tambah di atas."));
       return;
     }
+    const usedVt = new Set();
     list.forEach((item, idx) => {
       const st = getStatus(item);
       const card = el("div", "item-card status-" + st);
-      card.style.viewTransitionName = "vt-" + kind + "-" + String(item.id || idx).replace(/[^\w-]/g, "_");
+      let vtName = "vt-" + kind + "-" + String(item.id || idx).replace(/[^\w-]/g, "_");
+      if (usedVt.has(vtName)) vtName += "-" + idx;
+      usedVt.add(vtName);
+      card.style.viewTransitionName = vtName;
       card.style.setProperty("--p", /^#[0-9a-f]{3,8}$/i.test(item.accentColor) ? item.accentColor : "#3538cd");
 
       const head = el("div", "item-head");
       const title = el("div", "item-title");
-      if (item.logo) {
+      if (isSafeImgSrc(item.logo)) {
         const img = el("img", "item-logo");
         img.src = item.logo;
         img.alt = item.name || "";
@@ -469,7 +511,7 @@
 
       const pill = el("span", "status-pill " + st, st === "on" ? "Aktif" : st === "maint" ? "Maintenance" : "Disembunyikan");
       head.append(title, pill);
-      if (kind === "qris" && item.imageSrc) {
+      if (kind === "qris" && isSafeImgSrc(item.imageSrc)) {
         const thumbBtn = el("button", "qris-thumb-btn");
         thumbBtn.type = "button";
         thumbBtn.title = "Lihat pratinjau QR " + (item.name || "");
@@ -607,8 +649,13 @@
 
   function renderAll() {
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (document.startViewTransition && !calm) document.startViewTransition(paintAll);
-    else paintAll();
+    const loginOpen = document.body.classList.contains("is-login-open") || !$("loginModal").hidden;
+    if (hasRenderedOnce && !loginOpen && document.startViewTransition && !calm) {
+      document.startViewTransition(paintAll);
+    } else {
+      paintAll();
+    }
+    hasRenderedOnce = true;
   }
 
   function paintAll() {
@@ -1022,6 +1069,10 @@
   $("autoPublish").addEventListener("change", e => {
     autoPublish = e.target.checked;
     try { localStorage.setItem(AUTO_PUB_KEY, autoPublish ? "1" : "0"); } catch (err) {}
+    if (!autoPublish && pendingDelete) {
+      clearPendingDeleteTimer();
+      setLiveStatus("busy", "Auto-Live dimatikan · perubahan lokal belum dipublish");
+    }
   });
   $("publishNow").addEventListener("click", () => {
     clearPendingDeleteTimer();
@@ -1107,20 +1158,26 @@
   });
 
   applyTheme();
-  renderAll();
   if (sbEnabled) {
     if (sbSession && sbSession.access_token) {
       const last = getLastActive();
       if (last && Date.now() - last >= IDLE_TIMEOUT_MS) {
         performLogout("timeout");
+        paintAll();
       } else {
         startIdleWatch();
+        setLoginVisible(false);
+        paintAll();
         setLiveStatus("busy", "Memuat data live...");
         pullFromSupabase();
       }
     } else {
       setLoginVisible(true);
+      paintAll();
     }
+  } else {
+    setLoginVisible(false);
+    paintAll();
   }
 })();
 

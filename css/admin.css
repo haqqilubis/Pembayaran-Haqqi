@@ -426,7 +426,12 @@ button:focus-visible,a:focus-visible{outline:3px solid #00a9d6;outline-offset:2p
 }
 
 /* ===== Halaman Login Full-Screen (Referensi Kopra & QLola) ===== */
+html.is-login-open,
 body.is-login-open{overflow:hidden}
+html.is-login-open .adm-wrap,
+body.is-login-open .adm-wrap{display:none!important}
+html.is-login-open .adm-login,
+body.is-login-open .adm-login{display:grid!important}
 .adm-login{
   position:fixed;inset:0;z-index:60;
   display:grid;grid-template-columns:1fr;
