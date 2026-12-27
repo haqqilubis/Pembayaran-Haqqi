@@ -221,6 +221,7 @@
     list.forEach((item, idx) => {
       const st = getStatus(item);
       const card = el("div", "item-card status-" + st);
+      card.style.viewTransitionName = "vt-" + kind + "-" + String(item.id || idx).replace(/[^\w-]/g, "_");
       card.style.setProperty("--p", /^#[0-9a-f]{3,8}$/i.test(item.accentColor) ? item.accentColor : "#3538cd");
 
       const head = el("div", "item-head");
@@ -371,6 +372,12 @@
   }
 
   function renderAll() {
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (document.startViewTransition && !calm) document.startViewTransition(paintAll);
+    else paintAll();
+  }
+
+  function paintAll() {
     renderOverview();
     $("admMono").textContent = cfg.monogram || "FH";
     $("setupNotice").hidden = sbEnabled;
