@@ -425,7 +425,11 @@ button:focus-visible,a:focus-visible{outline:3px solid #00a9d6;outline-offset:2p
 }
 
 /* ===== Animasi ===== */
+::view-transition{pointer-events:none}
 ::view-transition-group(*){animation-duration:.32s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+#admToast{view-transition-name:vt-toast}
+::view-transition-group(vt-toast){z-index:999;animation:none}
+::view-transition-old(vt-toast),::view-transition-new(vt-toast){animation:none}
 .btn,.seg button,.adm-tabs button,.item-card{transition:background-color .2s,color .2s,border-color .2s,box-shadow .2s,transform .15s}
 .btn:not(:disabled):active,.seg button:active,.adm-tabs button:active{transform:scale(.96)}
 @media (hover:hover){
