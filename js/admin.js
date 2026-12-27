@@ -665,6 +665,11 @@
     $("draftNotice").hidden = !hasDraft || (sbEnabled && Boolean(sbSession));
     $("liveBar").hidden = !(sbEnabled && sbSession);
     $("sideFoot").hidden = !(sbEnabled && sbSession);
+    const pwForm = $("passwordForm");
+    if (pwForm) {
+      pwForm.hidden = !(sbEnabled && sbSession);
+      if ($("pwEmail")) $("pwEmail").textContent = (sbSession && sbSession.email) || "-";
+    }
     $("autoPublish").checked = autoPublish;
     updateTabCounts();
     renderList("qris");
@@ -1106,6 +1111,120 @@
     $("togglePass").setAttribute("aria-pressed", String(show));
     $("togglePass").setAttribute("aria-label", show ? "Sembunyikan kata sandi" : "Tampilkan kata sandi");
     inp.focus();
+  });
+
+  document.querySelectorAll("[data-pw-toggle]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const inp = $(btn.dataset.pwToggle);
+      if (!inp) return;
+      const show = inp.type === "password";
+      inp.type = show ? "text" : "password";
+      const openIco = btn.querySelector(".eye-open");
+      const offIco = btn.querySelector(".eye-off");
+      if (openIco) openIco.hidden = show;
+      if (offIco) offIco.hidden = !show;
+      btn.setAttribute("aria-pressed", String(show));
+      btn.setAttribute("aria-label", show ? "Sembunyikan kata sandi" : "Tampilkan kata sandi");
+      inp.focus();
+    });
+  });
+
+  function resetPwToggles() {
+    document.querySelectorAll("[data-pw-toggle]").forEach(btn => {
+      const inp = $(btn.dataset.pwToggle);
+      if (inp) inp.type = "password";
+      const openIco = btn.querySelector(".eye-open");
+      const offIco = btn.querySelector(".eye-off");
+      if (openIco) openIco.hidden = false;
+      if (offIco) offIco.hidden = true;
+      btn.setAttribute("aria-pressed", "false");
+      btn.setAttribute("aria-label", "Tampilkan kata sandi");
+    });
+  }
+
+  function showPwMsg(msg, isOk) {
+    const box = $("pwMsg");
+    box.textContent = msg;
+    box.classList.toggle("is-ok", Boolean(isOk));
+    box.hidden = false;
+  }
+
+  $("passwordForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    $("pwMsg").hidden = true;
+    if (!sbEnabled || !sbSession || !sbSession.email) {
+      showPwMsg("Silakan login ulang terlebih dahulu.", false);
+      return;
+    }
+    const curPass = $("pwCurrent").value;
+    const newPass = $("pwNew").value;
+    const confirmPass = $("pwConfirm").value;
+    if (newPass.length < 8) {
+      showPwMsg("Kata sandi baru minimal 8 karakter.", false);
+      $("pwNew").focus();
+      return;
+    }
+    if (newPass !== confirmPass) {
+      showPwMsg("Konfirmasi kata sandi baru tidak cocok.", false);
+      $("pwConfirm").focus();
+      return;
+    }
+    if (newPass === curPass) {
+      showPwMsg("Kata sandi baru harus berbeda dari kata sandi saat ini.", false);
+      $("pwNew").focus();
+      return;
+    }
+
+    const btn = $("pwSubmit");
+    btn.disabled = true;
+    btn.textContent = "Memproses...";
+    try {
+      // 1. Verifikasi kata sandi saat ini ke Supabase Auth
+      const authRes = await fetch(sbUrl + "/auth/v1/token?grant_type=password", {
+        method: "POST",
+        headers: { apikey: sbKey, "Content-Type": "application/json" },
+        body: JSON.stringify({ email: sbSession.email, password: curPass })
+      });
+      const authData = await authRes.json();
+      if (!authRes.ok || !authData.access_token) {
+        showPwMsg("Kata sandi saat ini salah.", false);
+        $("pwCurrent").focus();
+        return;
+      }
+      saveSession({
+        access_token: authData.access_token,
+        refresh_token: authData.refresh_token,
+        email: (authData.user && authData.user.email) || sbSession.email,
+        expires_at: Date.now() + ((authData.expires_in || 3600) - 60) * 1000
+      });
+
+      // 2. Perbarui kata sandi melalui Supabase Auth /user
+      const updRes = await fetch(sbUrl + "/auth/v1/user", {
+        method: "PUT",
+        headers: {
+          apikey: sbKey,
+          Authorization: "Bearer " + authData.access_token,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ password: newPass })
+      });
+      const updData = await updRes.json();
+      if (!updRes.ok) {
+        showPwMsg(updData.msg || updData.error_description || "Gagal mengubah kata sandi.", false);
+        return;
+      }
+
+      e.target.reset();
+      resetPwToggles();
+      touchActivity(true);
+      showPwMsg("Kata sandi berhasil diubah! Gunakan kata sandi baru saat login berikutnya.", true);
+      toast("Kata sandi admin berhasil diubah!");
+    } catch (err) {
+      showPwMsg("Gagal menghubungi Supabase. Cek koneksi internet lalu coba lagi.", false);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Ubah Kata Sandi";
+    }
   });
 
   $("loginForm").addEventListener("submit", async e => {

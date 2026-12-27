@@ -651,6 +651,22 @@ body.is-login-open .adm-login{display:grid!important}
   }
   .login-mobile-brand,.login-mobile-back{display:none}
 }
+.pw-stack{margin-top:16px}
+.pw-note{margin:-4px 0 12px;font-size:13px}
+.pw-wrap{position:relative;display:flex;align-items:center}
+.pw-wrap input{padding-right:44px}
+.pw-msg{
+  margin-top:12px;padding:10px 12px;border-radius:10px;
+  font-size:13px;font-weight:700;line-height:1.4;
+  background:var(--bad-bg);border:1px solid color-mix(in srgb,var(--bad) 28%,var(--line));color:var(--bad);
+}
+.pw-msg.is-ok{
+  background:var(--ok-bg);border-color:color-mix(in srgb,var(--ok) 32%,var(--line));color:var(--ok);
+}
+.pw-actions{padding-top:12px}
+@media (max-width:600px){
+  .pw-actions .btn{width:100%}
+}
 @media (min-width:900px) and (max-width:1320px){
   .hero-sheet{right:-36px;opacity:.28;transform:translateY(-50%) scale(.92)}
 }

@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap">
-<link rel="stylesheet" href="css/admin.css?v=14">
+<link rel="stylesheet" href="css/admin.css?v=15">
 <script>
 try {
   var s = JSON.parse(localStorage.getItem("fh-sb-session") || "null");
@@ -184,6 +184,46 @@ try {
           <button type="submit" class="btn primary">Simpan Pengaturan</button>
         </div>
       </form>
+
+      <form class="set-stack pw-stack" id="passwordForm" hidden>
+        <fieldset class="set-group">
+          <legend>Keamanan Akun — Ganti Kata Sandi</legend>
+          <p class="muted pw-note">Masuk sebagai <b id="pwEmail">-</b>. Kata sandi baru minimal 8 karakter.</p>
+          <div class="set-grid">
+            <label class="span-2">Kata Sandi Saat Ini
+              <div class="pw-wrap">
+                <input type="password" id="pwCurrent" required autocomplete="current-password" placeholder="Masukkan kata sandi saat ini">
+                <button type="button" class="pass-toggle" data-pw-toggle="pwCurrent" aria-label="Tampilkan kata sandi" aria-pressed="false">
+                  <svg class="eye-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+                  <svg class="eye-off" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M17.94 17.94A10.94 10.94 0 0112 19c-6.5 0-10-7-10-7a18.4 18.4 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c6.5 0 10 7 10 7a18.5 18.5 0 01-2.16 3.19M14.12 14.12a3 3 0 11-4.24-4.24M2 2l20 20"/></svg>
+                </button>
+              </div>
+            </label>
+            <label>Kata Sandi Baru
+              <div class="pw-wrap">
+                <input type="password" id="pwNew" required minlength="8" autocomplete="new-password" placeholder="Minimal 8 karakter">
+                <button type="button" class="pass-toggle" data-pw-toggle="pwNew" aria-label="Tampilkan kata sandi" aria-pressed="false">
+                  <svg class="eye-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+                  <svg class="eye-off" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M17.94 17.94A10.94 10.94 0 0112 19c-6.5 0-10-7-10-7a18.4 18.4 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c6.5 0 10 7 10 7a18.5 18.5 0 01-2.16 3.19M14.12 14.12a3 3 0 11-4.24-4.24M2 2l20 20"/></svg>
+                </button>
+              </div>
+            </label>
+            <label>Konfirmasi Kata Sandi Baru
+              <div class="pw-wrap">
+                <input type="password" id="pwConfirm" required minlength="8" autocomplete="new-password" placeholder="Ulangi kata sandi baru">
+                <button type="button" class="pass-toggle" data-pw-toggle="pwConfirm" aria-label="Tampilkan kata sandi" aria-pressed="false">
+                  <svg class="eye-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+                  <svg class="eye-off" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M17.94 17.94A10.94 10.94 0 0112 19c-6.5 0-10-7-10-7a18.4 18.4 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c6.5 0 10 7 10 7a18.5 18.5 0 01-2.16 3.19M14.12 14.12a3 3 0 11-4.24-4.24M2 2l20 20"/></svg>
+                </button>
+              </div>
+            </label>
+          </div>
+          <p class="pw-msg" id="pwMsg" role="status" hidden></p>
+          <div class="form-actions pw-actions">
+            <button type="submit" class="btn primary" id="pwSubmit">Ubah Kata Sandi</button>
+          </div>
+        </fieldset>
+      </form>
     </section>
 
     <section class="adm-panel" id="panel-export" role="tabpanel" hidden>
@@ -332,7 +372,7 @@ try {
 
 <script src="js/config.js?v=14"></script>
 <script src="js/supabase-config.js?v=2"></script>
-<script src="js/admin.js?v=15"></script>
+<script src="js/admin.js?v=16"></script>
 </body>
 </html>
 
