@@ -7,11 +7,12 @@
 <title>Kelola Pembayaran — Fotokopi Haqqineering</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap">
-<link rel="stylesheet" href="css/admin.css?v=6">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="css/admin.css?v=7">
 </head>
 <body>
 <div class="adm-wrap">
+  <aside class="adm-side">
   <header class="adm-head">
     <div class="adm-brand">
       <div class="adm-mono" id="admMono" aria-hidden="true">FH</div>
@@ -24,6 +25,17 @@
       <a class="btn" href="index.html?preview=1" target="_blank" rel="noopener">Pratinjau</a>
     </div>
   </header>
+
+  <nav class="adm-tabs" role="tablist" aria-label="Menu pengelolaan">
+    <button type="button" role="tab" data-tab="qris" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h3v3h-3zM20 17v3h-3"/></svg>QR Payment <span class="tab-count" id="cnt-qris"></span></button>
+    <button type="button" role="tab" data-tab="bank" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l9-6 9 6M5 10v8M10 10v8M14 10v8M19 10v8M3 21h18"/></svg>Bank <span class="tab-count" id="cnt-bank"></span></button>
+    <button type="button" role="tab" data-tab="ewallet" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h15a3 3 0 013 3v8a2 2 0 01-2 2H3zM3 7l12-4v4M16 14h1"/></svg>E-Wallet <span class="tab-count" id="cnt-ewallet"></span></button>
+    <button type="button" role="tab" data-tab="settings" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M6 14v6"/></svg>Pengaturan</button>
+    <button type="button" role="tab" data-tab="export" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M4 20h16"/></svg>Export</button>
+  </nav>
+  </aside>
+  <div class="adm-content">
+  <section class="overview" id="overview" aria-label="Ringkasan status pembayaran"></section>
 
   <div class="live-bar" id="liveBar" hidden>
     <div class="live-info">
@@ -45,13 +57,6 @@
     <span>Ada perubahan draf di browser ini. Agar aktif untuk semua pelanggan, buka tab <b>Export</b> lalu ganti file <code>js/config.js</code> di GitHub.</span>
   </div>
 
-  <nav class="adm-tabs" role="tablist" aria-label="Menu pengelolaan">
-    <button type="button" role="tab" data-tab="qris" aria-selected="true">QR Payment <span class="tab-count" id="cnt-qris"></span></button>
-    <button type="button" role="tab" data-tab="bank" aria-selected="false">Bank <span class="tab-count" id="cnt-bank"></span></button>
-    <button type="button" role="tab" data-tab="ewallet" aria-selected="false">E-Wallet <span class="tab-count" id="cnt-ewallet"></span></button>
-    <button type="button" role="tab" data-tab="settings" aria-selected="false">Pengaturan</button>
-    <button type="button" role="tab" data-tab="export" aria-selected="false">Export</button>
-  </nav>
 
   <main class="adm-main">
     <section class="adm-panel" id="panel-qris" role="tabpanel">
@@ -185,6 +190,7 @@
   <footer class="adm-foot">
     <a href="index.html">← Kembali ke halaman pembayaran</a>
   </footer>
+  </div>
 </div>
 
 <div class="adm-modal" id="editModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
@@ -222,7 +228,7 @@
 
 <script src="js/config.js?v=14"></script>
 <script src="js/supabase-config.js?v=2"></script>
-<script src="js/admin.js?v=7"></script>
+<script src="js/admin.js?v=8"></script>
 </body>
 </html>
 

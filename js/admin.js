@@ -350,7 +350,28 @@
     });
   }
 
+  function renderOverview() {
+    const all = ["qris", "bank", "ewallet"].flatMap(getList);
+    const n = { on: 0, maint: 0, off: 0 };
+    all.forEach(x => n[getStatus(x)]++);
+    const title = !n.on ? "Belum ada metode yang bisa dipakai"
+      : n.maint ? n.maint + " metode sedang maintenance" : "Semua metode yang tampil siap dipakai";
+    const bar = el("div", "ov-bar");
+    const legend = el("div", "ov-legend");
+    [["on", "Aktif"], ["maint", "Maintenance"], ["off", "Disembunyikan"]].forEach(([k, label]) => {
+      const part = el("i", k);
+      part.style.flexGrow = n[k];
+      part.hidden = !n[k];
+      bar.appendChild(part);
+      const item = el("span", k);
+      item.append(el("b", "", String(n[k])), label);
+      legend.appendChild(item);
+    });
+    $("overview").replaceChildren(el("h2", "", title), bar, legend);
+  }
+
   function renderAll() {
+    renderOverview();
     $("admMono").textContent = cfg.monogram || "FH";
     $("setupNotice").hidden = sbEnabled;
     $("draftNotice").hidden = !hasDraft || (sbEnabled && Boolean(sbSession));
