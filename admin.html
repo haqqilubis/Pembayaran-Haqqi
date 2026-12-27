@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap">
-<link rel="stylesheet" href="css/admin.css?v=8">
+<link rel="stylesheet" href="css/admin.css?v=10">
 </head>
 <body>
 <div class="adm-wrap">
@@ -33,6 +33,17 @@
     <button type="button" role="tab" data-tab="settings" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M6 14v6"/></svg>Pengaturan</button>
     <button type="button" role="tab" data-tab="export" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M4 20h16"/></svg>Export</button>
   </nav>
+
+  <div class="adm-side-foot" id="sideFoot" hidden>
+    <div class="side-session" id="sessionTimer" title="Otomatis keluar jika tidak ada aktivitas">
+      <span class="side-session-dot" aria-hidden="true"></span>
+      <span id="sessionTimerText">Sesi aktif</span>
+    </div>
+    <button type="button" class="btn side-logout" id="logoutBtn">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+      <span>Keluar</span>
+    </button>
+  </div>
   </aside>
   <div class="adm-content">
   <section class="overview" id="overview" aria-label="Ringkasan status pembayaran"></section>
@@ -45,7 +56,6 @@
     <div class="live-actions">
       <label class="auto-pub"><input type="checkbox" id="autoPublish" checked> Auto-Live</label>
       <button type="button" class="btn sm primary" id="publishNow">Publish Live</button>
-      <button type="button" class="btn sm" id="logoutBtn">Keluar</button>
     </div>
   </div>
 
@@ -224,11 +234,24 @@
   </div>
 </div>
 
+<div class="adm-modal" id="qrPreviewModal" role="dialog" aria-modal="true" aria-labelledby="qrPreviewTitle" hidden>
+  <div class="modal-card qr-preview-card">
+    <div class="modal-head">
+      <h2 id="qrPreviewTitle">Pratinjau QRIS</h2>
+      <button type="button" class="btn icon-btn" id="qrPreviewClose" aria-label="Tutup">&times;</button>
+    </div>
+    <div class="qr-preview-body">
+      <div class="qr-preview-frame"><img id="qrPreviewImg" alt="Pratinjau QRIS"></div>
+      <p class="muted" id="qrPreviewMeta"></p>
+    </div>
+  </div>
+</div>
+
 <div class="adm-toast" id="admToast" role="status" aria-live="polite"></div>
 
 <script src="js/config.js?v=14"></script>
 <script src="js/supabase-config.js?v=2"></script>
-<script src="js/admin.js?v=9"></script>
+<script src="js/admin.js?v=11"></script>
 </body>
 </html>
 

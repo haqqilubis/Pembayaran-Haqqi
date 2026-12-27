@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap">
-<link rel="stylesheet" href="css/style.css?v=23">
+<link rel="stylesheet" href="css/style.css?v=24">
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
@@ -29,6 +29,10 @@
     <div class="mono-logo" id="monogram" aria-hidden="true"></div>
     <div><h1 id="bizName"></h1><p class="muted" id="tagline"></p></div>
     <div class="ctrl">
+      <div class="device-clock" id="deviceClock" hidden>
+        <span class="clock-time" id="clockTime"></span>
+        <span class="clock-date" id="clockDate"></span>
+      </div>
       <button type="button" id="lang" aria-haspopup="dialog"></button>
     </div>
   </header>
@@ -144,7 +148,7 @@
 
 <script src="js/config.js?v=14"></script>
 <script src="js/supabase-config.js?v=2"></script>
-<script src="js/i18n.js?v=21"></script>
-<script src="js/app.js?v=22"></script>
+<script src="js/i18n.js?v=22"></script>
+<script src="js/app.js?v=23"></script>
 </body>
 </html>

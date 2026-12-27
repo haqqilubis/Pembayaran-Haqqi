@@ -3,6 +3,9 @@
   const DRAFT_KEY = "fh-config-draft";
   const SESSION_KEY = "fh-sb-session";
   const AUTO_PUB_KEY = "fh-auto-pub";
+  const LAST_ACTIVE_KEY = "fh-last-active";
+  const IDLE_TIMEOUT_MS = 15 * 60 * 1000;
+  const IDLE_WARN_MS = 60 * 1000;
   const $ = id => document.getElementById(id);
   const clone = obj => JSON.parse(JSON.stringify(obj));
 
@@ -11,6 +14,8 @@
   const sbEnabled = Boolean(sbUrl && sbKey && /^https:\/\//i.test(sbUrl));
   let sbSession = null;
   let autoPublish = true;
+  let lastActivityWrite = 0;
+  let idleTickTimer = null;
   try {
     sbSession = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
     if (localStorage.getItem(AUTO_PUB_KEY) === "0") autoPublish = false;
@@ -50,13 +55,124 @@
   }
 
   let { data: cfg, hasDraft } = loadDraft();
-  let toastTimer, editing = null;
+  let toastTimer, editing = null, pendingDelete = null;
+  const UNDO_WINDOW_MS = 6500;
 
-  function toast(msg) {
+  function toast(msg, opts) {
     clearTimeout(toastTimer);
-    $("admToast").textContent = msg;
-    $("admToast").classList.add("show");
-    toastTimer = setTimeout(() => $("admToast").classList.remove("show"), 3200);
+    const box = $("admToast");
+    box.replaceChildren(el("span", "", msg));
+    const duration = (opts && opts.duration) || 3200;
+    if (opts && opts.actionLabel && typeof opts.onAction === "function") {
+      const btn = el("button", "toast-action", opts.actionLabel);
+      btn.type = "button";
+      btn.addEventListener("click", () => {
+        clearTimeout(toastTimer);
+        box.classList.remove("show");
+        opts.onAction();
+      });
+      box.appendChild(btn);
+    }
+    box.classList.add("show");
+    toastTimer = setTimeout(() => box.classList.remove("show"), duration);
+  }
+
+  function flushPendingDelete(options) {
+    if (!pendingDelete) return;
+    const pd = pendingDelete;
+    pendingDelete = null;
+    clearTimeout(pd.timer);
+    if (sbEnabled && sbSession && autoPublish && !(options && options.skipPush)) {
+      pushToSupabase(Boolean(options && options.silent), Boolean(options && options.keepalive));
+    }
+  }
+
+  function clearPendingDeleteTimer() {
+    if (!pendingDelete) return;
+    clearTimeout(pendingDelete.timer);
+    pendingDelete = null;
+  }
+
+  function deleteItemWithUndo(kind, idx, item) {
+    // Jika ada penghapusan sebelumnya yang masih menunggu jeda Urungkan, langsung commit dulu
+    if (pendingDelete) flushPendingDelete({ silent: true });
+
+    const list = getList(kind);
+    const prevHadDraft = hasDraft;
+    const prevLiveText = $("liveText").textContent;
+    const prevLiveBusy = $("liveBar").classList.contains("is-busy");
+    const prevLiveErr = $("liveBar").classList.contains("is-err");
+    const itemName = item.name || item.id || "Item";
+
+    list.splice(idx, 1);
+    hasDraft = true;
+    try { localStorage.setItem(DRAFT_KEY, JSON.stringify(cfg)); } catch (e) {}
+    renderAll();
+
+    const willPush = sbEnabled && sbSession && autoPublish;
+    if (willPush) {
+      setLiveStatus("busy", "\"" + itemName + "\" dihapus · menunggu 6 dtk sebelum live");
+    }
+
+    const token = {
+      kind,
+      idx,
+      item: clone(item),
+      name: itemName,
+      timer: null
+    };
+    pendingDelete = token;
+
+    if (willPush) {
+      token.timer = setTimeout(() => {
+        if (pendingDelete !== token) return;
+        pendingDelete = null;
+        pushToSupabase(false);
+      }, UNDO_WINDOW_MS);
+    }
+
+    toast("\"" + itemName + "\" dihapus", {
+      duration: UNDO_WINDOW_MS,
+      actionLabel: "Urungkan",
+      onAction: () => {
+        if (pendingDelete === token) {
+          clearTimeout(token.timer);
+          pendingDelete = null;
+          const targetList = getList(kind);
+          targetList.splice(Math.min(idx, targetList.length), 0, token.item);
+          hasDraft = prevHadDraft;
+          try {
+            if (prevHadDraft) localStorage.setItem(DRAFT_KEY, JSON.stringify(cfg));
+            else localStorage.removeItem(DRAFT_KEY);
+          } catch (e) {}
+          if (willPush) {
+            setLiveStatus(prevLiveErr ? "err" : prevLiveBusy ? "busy" : "ok", prevLiveText);
+          }
+          renderAll();
+          toast("\"" + itemName + "\" dibatalkan — tetap aktif");
+        } else {
+          // Jika jeda sudah lewat & sempat terhapus di live, tetap bisa pulihkan dan push ulang
+          const targetList = getList(kind);
+          targetList.splice(Math.min(idx, targetList.length), 0, token.item);
+          saveDraft("\"" + itemName + "\" dipulihkan");
+        }
+      }
+    });
+  }
+
+  function openQrPreview(item) {
+    if (!item || !item.imageSrc) return;
+    $("qrPreviewTitle").textContent = item.name || "Pratinjau QRIS";
+    $("qrPreviewImg").src = item.imageSrc;
+    $("qrPreviewImg").alt = "QRIS " + (item.name || "");
+    const meta = (item.merchantName || cfg.qris.merchantName || "") + (item.nmid ? " · NMID: " + item.nmid : "");
+    $("qrPreviewMeta").textContent = meta;
+    $("qrPreviewModal").hidden = false;
+  }
+
+  function closeQrPreview() {
+    $("qrPreviewModal").hidden = true;
+    $("qrPreviewImg").removeAttribute("src");
   }
 
   function setLiveStatus(state, text) {
@@ -71,8 +187,96 @@
     sbSession = s;
     try {
       if (s) localStorage.setItem(SESSION_KEY, JSON.stringify(s));
-      else localStorage.removeItem(SESSION_KEY);
+      else {
+        localStorage.removeItem(SESSION_KEY);
+        localStorage.removeItem(LAST_ACTIVE_KEY);
+      }
     } catch (e) {}
+  }
+
+  function getLastActive() {
+    try {
+      const v = Number(localStorage.getItem(LAST_ACTIVE_KEY) || 0);
+      return Number.isFinite(v) && v > 0 ? v : 0;
+    } catch (e) {
+      return 0;
+    }
+  }
+
+  function touchActivity(force) {
+    if (!sbEnabled || !sbSession || !sbSession.access_token) return;
+    const now = Date.now();
+    if (!force && now - lastActivityWrite < 2000) return;
+    lastActivityWrite = now;
+    try { localStorage.setItem(LAST_ACTIVE_KEY, String(now)); } catch (e) {}
+    updateIdleUI(now);
+  }
+
+  function formatRemaining(ms) {
+    const totalSec = Math.max(0, Math.ceil(ms / 1000));
+    const min = Math.floor(totalSec / 60);
+    const sec = totalSec % 60;
+    return String(min).padStart(2, "0") + ":" + String(sec).padStart(2, "0");
+  }
+
+  function updateIdleUI(now) {
+    const wrap = $("sessionTimer");
+    const txt = $("sessionTimerText");
+    if (!wrap || !txt) return;
+    if (!sbEnabled || !sbSession || !sbSession.access_token) return;
+    const last = getLastActive() || now;
+    const rem = IDLE_TIMEOUT_MS - (now - last);
+    txt.textContent = "Sesi: " + formatRemaining(rem);
+    wrap.classList.toggle("is-warn", rem <= IDLE_WARN_MS);
+  }
+
+  function performLogout(reason) {
+    clearPendingDeleteTimer();
+    saveSession(null);
+    stopIdleWatch();
+    if (typeof closeModal === "function" && !$("editModal").hidden) closeModal();
+    if (typeof closeQrPreview === "function" && !$("qrPreviewModal").hidden) closeQrPreview();
+    $("liveBar").hidden = true;
+    $("sideFoot").hidden = true;
+    const errEl = $("loginErr");
+    if (reason === "timeout") {
+      const mins = Math.round(IDLE_TIMEOUT_MS / 60000);
+      errEl.textContent = "Sesi berakhir karena tidak ada aktivitas selama " + mins + " menit. Silakan login ulang.";
+      errEl.hidden = false;
+      toast("Otomatis keluar karena tidak ada aktivitas.");
+    } else {
+      errEl.hidden = true;
+      toast("Berhasil keluar");
+    }
+    $("loginModal").hidden = false;
+  }
+
+  function checkIdleTimeout() {
+    if (!sbEnabled || !sbSession || !sbSession.access_token) return false;
+    const now = Date.now();
+    const last = getLastActive();
+    if (last && now - last >= IDLE_TIMEOUT_MS) {
+      performLogout("timeout");
+      return true;
+    }
+    if (!last) touchActivity(true);
+    else updateIdleUI(now);
+    return false;
+  }
+
+  function startIdleWatch() {
+    stopIdleWatch();
+    if (!sbEnabled || !sbSession || !sbSession.access_token) return;
+    if (!getLastActive()) touchActivity(true);
+    else updateIdleUI(Date.now());
+    idleTickTimer = setInterval(checkIdleTimeout, 1000);
+  }
+
+  function stopIdleWatch() {
+    if (idleTickTimer) {
+      clearInterval(idleTickTimer);
+      idleTickTimer = null;
+    }
   }
 
   async function refreshSbToken() {
@@ -126,7 +330,7 @@
     }
   }
 
-  async function pushToSupabase(silentToast) {
+  async function pushToSupabase(silentToast, useKeepalive) {
     if (!sbEnabled) return false;
     const token = await getValidToken();
     if (!token) {
@@ -134,28 +338,32 @@
       setLiveStatus("err", "Sesi habis — silakan login ulang");
       return false;
     }
+    const payload = JSON.stringify({ id: "main", config: cfg, updated_at: new Date().toISOString() });
+    const allowKeepalive = Boolean(useKeepalive && payload.length < 55000);
     setLiveStatus("busy", "Menyimpan ke Live...");
     try {
       let res = await fetch(sbUrl + "/rest/v1/payment_settings?on_conflict=id", {
         method: "POST",
+        keepalive: allowKeepalive,
         headers: {
           apikey: sbKey,
           Authorization: "Bearer " + token,
           "Content-Type": "application/json",
           Prefer: "resolution=merge-duplicates"
         },
-        body: JSON.stringify({ id: "main", config: cfg, updated_at: new Date().toISOString() })
+        body: payload
       });
       if (res.status === 401 && await refreshSbToken()) {
         res = await fetch(sbUrl + "/rest/v1/payment_settings?on_conflict=id", {
           method: "POST",
+          keepalive: allowKeepalive,
           headers: {
             apikey: sbKey,
             Authorization: "Bearer " + sbSession.access_token,
             "Content-Type": "application/json",
             Prefer: "resolution=merge-duplicates"
           },
-          body: JSON.stringify({ id: "main", config: cfg, updated_at: new Date().toISOString() })
+          body: payload
         });
       }
       if (!res.ok) throw new Error("HTTP " + res.status);
@@ -173,6 +381,7 @@
   }
 
   function saveDraft(msg) {
+    clearPendingDeleteTimer();
     hasDraft = true;
     try { localStorage.setItem(DRAFT_KEY, JSON.stringify(cfg)); } catch (e) {}
     renderAll();
@@ -247,6 +456,20 @@
 
       const pill = el("span", "status-pill " + st, st === "on" ? "Aktif" : st === "maint" ? "Maintenance" : "Disembunyikan");
       head.append(title, pill);
+      if (kind === "qris" && item.imageSrc) {
+        const thumbBtn = el("button", "qris-thumb-btn");
+        thumbBtn.type = "button";
+        thumbBtn.title = "Lihat pratinjau QR " + (item.name || "");
+        thumbBtn.setAttribute("aria-label", "Lihat pratinjau QR " + (item.name || ""));
+        const thumbImg = el("img", "qris-thumb");
+        thumbImg.src = item.imageSrc;
+        thumbImg.alt = "QR " + (item.name || "");
+        thumbImg.loading = "lazy";
+        thumbImg.onerror = () => { thumbBtn.hidden = true; };
+        thumbBtn.appendChild(thumbImg);
+        thumbBtn.addEventListener("click", () => openQrPreview(item));
+        head.appendChild(thumbBtn);
+      }
 
       const ctrl = el("div", "item-controls");
       const seg = el("div", "seg");
@@ -294,9 +517,7 @@
       const del = el("button", "btn sm danger", "Hapus");
       del.type = "button";
       del.addEventListener("click", () => {
-        if (!confirm("Hapus \"" + (item.name || item.id) + "\"?")) return;
-        list.splice(idx, 1);
-        saveDraft("Item dihapus");
+        deleteItemWithUndo(kind, idx, item);
       });
       btns.append(up, down, edit, dup, del);
 
@@ -383,6 +604,7 @@
     $("setupNotice").hidden = sbEnabled;
     $("draftNotice").hidden = !hasDraft || (sbEnabled && Boolean(sbSession));
     $("liveBar").hidden = !(sbEnabled && sbSession);
+    $("sideFoot").hidden = !(sbEnabled && sbSession);
     $("autoPublish").checked = autoPublish;
     updateTabCounts();
     renderList("qris");
@@ -740,7 +962,14 @@
 
   $("modalClose").addEventListener("click", closeModal);
   $("editModal").addEventListener("click", e => { if (e.target === $("editModal")) closeModal(); });
-  document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("editModal").hidden) closeModal(); });
+  $("qrPreviewClose").addEventListener("click", closeQrPreview);
+  $("qrPreviewModal").addEventListener("click", e => { if (e.target === $("qrPreviewModal")) closeQrPreview(); });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") {
+      if (!$("qrPreviewModal").hidden) closeQrPreview();
+      else if (!$("editModal").hidden) closeModal();
+    }
+  });
 
   $("copyConfig").addEventListener("click", async () => {
     const text = generateConfigJS();
@@ -781,12 +1010,28 @@
     autoPublish = e.target.checked;
     try { localStorage.setItem(AUTO_PUB_KEY, autoPublish ? "1" : "0"); } catch (err) {}
   });
-  $("publishNow").addEventListener("click", () => pushToSupabase(false));
-  $("logoutBtn").addEventListener("click", () => {
-    saveSession(null);
-    $("liveBar").hidden = true;
-    $("loginModal").hidden = false;
-    toast("Berhasil keluar");
+  $("publishNow").addEventListener("click", () => {
+    clearPendingDeleteTimer();
+    pushToSupabase(false);
+  });
+  window.addEventListener("pagehide", () => {
+    if (pendingDelete) flushPendingDelete({ silent: true, keepalive: true });
+  });
+  $("logoutBtn").addEventListener("click", () => performLogout("manual"));
+
+  ["pointerdown", "keydown", "touchstart", "scroll", "mousemove", "click"].forEach(evt => {
+    window.addEventListener(evt, () => touchActivity(false), { passive: true });
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) checkIdleTimeout();
+  });
+  window.addEventListener("focus", checkIdleTimeout);
+  window.addEventListener("storage", e => {
+    if (e.key === SESSION_KEY && !e.newValue && sbSession) {
+      performLogout("manual");
+    } else if (e.key === LAST_ACTIVE_KEY) {
+      updateIdleUI(Date.now());
+    }
   });
   $("loginForm").addEventListener("submit", async e => {
     e.preventDefault();
@@ -818,6 +1063,8 @@
       });
       $("loginPass").value = "";
       $("loginModal").hidden = true;
+      touchActivity(true);
+      startIdleWatch();
       renderAll();
       await pullFromSupabase();
       toast("Login berhasil! Perubahan sekarang otomatis LIVE.");
@@ -834,8 +1081,14 @@
   renderAll();
   if (sbEnabled) {
     if (sbSession && sbSession.access_token) {
-      setLiveStatus("busy", "Memuat data live...");
-      pullFromSupabase();
+      const last = getLastActive();
+      if (last && Date.now() - last >= IDLE_TIMEOUT_MS) {
+        performLogout("timeout");
+      } else {
+        startIdleWatch();
+        setLiveStatus("busy", "Memuat data live...");
+        pullFromSupabase();
+      }
     } else {
       $("loginModal").hidden = false;
     }

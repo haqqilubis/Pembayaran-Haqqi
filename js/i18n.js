@@ -48,6 +48,7 @@ const I18N = {
   provider:["Penyedia","Provider","Penyedia","服务商","ผู้ให้บริการ","プロバイダー","제공업체"],
   amount:["Nominal","Amount","Jumlah","金额","จำนวนเงิน","金額","금액"],
   note:["Catatan","Note","Catatan","备注","หมายเหตุ","メモ","메모"],
+  time:["Waktu","Time","Masa","时间","เวลา","日時","시간"],
   light:["Gunakan mode terang","Use light mode","Guna mod cerah","切换到浅色模式","ใช้โหมดสว่าง","ライトモードに切替","라이트 모드로 전환"],
   dark:["Gunakan mode gelap","Use dark mode","Guna mod gelap","切换到深色模式","ใช้โหมดมืด","ダークモードに切替","다크 모드로 전환"],
   footer:["Pastikan nama penerima sesuai sebelum menyelesaikan transfer. Segala transaksi ke rekening atau nomor selain atas nama pemilik yang tertera bukan tanggung jawab kami.","Please ensure the recipient's name matches before completing your transfer. Any transaction sent to an account or number other than the stated owner's name is not our responsibility.","Sila pastikan nama penerima sepadan sebelum melengkapkan pindahan. Sebarang transaksi ke akaun atau nombor selain atas nama pemilik yang tertera bukanlah tanggungjawab kami.","完成转账前请务必核对收款人姓名。转入非页面所示收款人名下账号或号码的任何交易，本店概不负责。","กรุณาตรวจสอบชื่อผู้รับให้ตรงก่อนโอนเงิน การทำรายการไปยังบัญชีหรือหมายเลขอื่นที่ไม่ใช่ชื่อเจ้าของที่ระบุ ทางร้านไม่ขอรับผิดชอบ","送金前に受取人名をご確認ください。記載された名義以外の口座や番号への送金について、当店は一切責任を負いかねます。","송금 전 예금주 이름을 반드시 확인해 주세요. 표시된 명의 이외의 계좌나 번호로 보낸 거래에 대해서는 책임지지 않습니다."],

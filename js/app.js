@@ -117,6 +117,7 @@
       v.key = null;
     });
     document.querySelectorAll(".empty-msg").forEach(n => n.textContent = t("none"));
+    updateDeviceClock();
   }
 
   function el(tag, cls, text) {
@@ -403,6 +404,54 @@
     renderWhatsApp();
   }
 
+  const LOCALES = { id: "id-ID", en: "en-GB", ms: "ms-MY", zh: "zh-CN", th: "th-TH", ja: "ja-JP", ko: "ko-KR" };
+  function getDeviceLocale() {
+    return LOCALES[state.lang] || navigator.language || "id-ID";
+  }
+  function formatDeviceClock(now) {
+    const loc = getDeviceLocale();
+    try {
+      const timeStr = new Intl.DateTimeFormat(loc, {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false
+      }).format(now);
+      const dateParts = new Intl.DateTimeFormat(loc, {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+        timeZoneName: "short"
+      }).formatToParts(now);
+      const tz = (dateParts.find(p => p.type === "timeZoneName") || {}).value || "";
+      const dateOnly = new Intl.DateTimeFormat(loc, {
+        day: "numeric",
+        month: "short",
+        year: "numeric"
+      }).format(now);
+      return {
+        time: timeStr,
+        date: dateOnly + (tz ? " · " + tz : ""),
+        full: dateOnly + ", " + timeStr + (tz ? " " + tz : "")
+      };
+    } catch (e) {
+      return {
+        time: now.toLocaleTimeString(),
+        date: now.toLocaleDateString(),
+        full: now.toLocaleString()
+      };
+    }
+  }
+  function updateDeviceClock() {
+    const box = $("deviceClock");
+    if (!box) return;
+    const f = formatDeviceClock(new Date());
+    $("clockTime").textContent = f.time;
+    $("clockDate").textContent = f.date;
+    box.title = f.full;
+    box.hidden = false;
+  }
+
   function renderWhatsApp() {
     const wa = $("wa"), num = String(C.whatsappNumber || "").trim(), tab = state.activeTab;
     wa.hidden = !/^62\d{7,15}$/.test(num) || !tab;
@@ -413,6 +462,7 @@
     else if (tab === "qris" && currentQris() && currentQris().name) lines.push(t("provider") + ": " + currentQris().name);
     if (amount) lines.push(t("amount") + ": " + rupiah(amount));
     if (note) lines.push(t("note") + ": " + note);
+    lines.push(t("time") + ": " + formatDeviceClock(new Date()).full);
     wa.href = "https://wa.me/" + num + "?text=" + encodeURIComponent(lines.join("\n"));
   }
 
@@ -587,6 +637,8 @@
   readHash();
   applyLang();
   render();
+  updateDeviceClock();
+  setInterval(updateDeviceClock, 1000);
 
   // Popup pilih bahasa: muncul otomatis hanya saat kunjungan pertama.
   // Klik bahasa = langsung simpan & masuk (tanpa langkah Lanjutkan yang memperlambat).
