@@ -237,7 +237,7 @@ code{
 .login-card .form-grid{padding:0;overflow:visible}
 .login-card .form-actions{position:static;margin:6px 0 0;padding:6px 0 0;border:0;background:none}
 .adm-toast{
-  position:fixed;z-index:50;bottom:calc(16px + env(safe-area-inset-bottom));left:50%;
+  position:fixed;z-index:70;bottom:calc(16px + env(safe-area-inset-bottom));left:50%;
   transform:translate(-50%,10px);width:max-content;max-width:calc(100% - 24px);
   display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center;
   background:var(--text);color:var(--card);padding:10px 14px;border-radius:11px;
@@ -423,4 +423,209 @@ button:focus-visible,a:focus-visible{outline:3px solid #00a9d6;outline-offset:2p
 @keyframes pop{50%{scale:1.25}}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
+}
+
+/* ===== Halaman Login Full-Screen (Referensi Kopra & QLola) ===== */
+body.is-login-open{overflow:hidden}
+.adm-login{
+  position:fixed;inset:0;z-index:60;
+  display:grid;grid-template-columns:1fr;
+  min-height:100vh;min-height:100dvh;overflow:auto;
+  background:#181b34;
+  animation:pudar .22s ease-out;
+}
+.login-hero{display:none}
+.login-panel{
+  display:flex;align-items:center;justify-content:center;
+  min-height:100vh;min-height:100dvh;
+  padding:calc(20px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
+  background:
+    radial-gradient(520px 320px at 10% 0%,rgba(0,169,214,.26),transparent 70%),
+    radial-gradient(520px 320px at 100% 100%,rgba(224,38,125,.24),transparent 70%),
+    radial-gradient(rgba(255,255,255,.10) 1px,transparent 1px) 0 0/20px 20px,
+    #181b34;
+}
+.login-box{
+  width:100%;max-width:430px;
+  background:#fff;border-radius:24px;padding:28px 24px;
+  box-shadow:0 28px 60px -24px rgba(2,6,23,.65);
+  display:grid;gap:22px;
+  animation:masuk .32s cubic-bezier(.2,.8,.2,1);
+}
+.login-mobile-brand{
+  display:flex;align-items:center;gap:12px;
+  font-family:"Bricolage Grotesque","Plus Jakarta Sans",sans-serif;
+  font-weight:800;font-size:15px;color:var(--ink);
+}
+.login-mobile-brand .adm-mono{width:40px;height:40px;font-size:15px}
+.login-head{display:grid;gap:6px}
+.login-eyebrow{
+  font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--accent);
+}
+.login-head h2{font-size:clamp(24px,4vw,30px);line-height:1.15;font-weight:800;color:var(--ink)}
+.login-head .muted{font-size:13.5px;line-height:1.5}
+.login-form{display:grid;gap:16px}
+.login-field{display:grid;gap:6px}
+.login-field label{font-size:13px;font-weight:700;color:var(--ink)}
+.input-wrap{
+  position:relative;display:flex;align-items:center;
+}
+.input-ico{
+  position:absolute;left:13px;width:18px;height:18px;pointer-events:none;
+  fill:none;stroke:var(--muted);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;
+}
+.input-wrap input{
+  width:100%;min-height:48px;padding:10px 44px 10px 42px;
+  border-radius:12px;border:1.5px solid var(--line);
+  background:var(--soft);color:var(--ink);
+  font:inherit;font-size:15px;font-weight:500;
+  transition:border-color .18s,background-color .18s,box-shadow .18s;
+}
+.input-wrap input:hover{border-color:#b8bfd6}
+.input-wrap input:focus{
+  outline:none;background:#fff;border-color:var(--accent);
+  box-shadow:0 0 0 4px rgba(43,63,214,.14);
+}
+.input-wrap input[type="email"]{padding-right:14px}
+.pass-toggle{
+  position:absolute;right:6px;width:36px;height:36px;padding:0;
+  border:0;border-radius:9px;background:none;color:var(--muted);
+  display:grid;place-items:center;cursor:pointer;
+}
+.pass-toggle:hover{background:var(--bg);color:var(--ink)}
+.pass-toggle svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.login-err{
+  margin:0;padding:10px 12px;border-radius:10px;
+  background:var(--bad-bg);border:1px solid color-mix(in srgb,var(--bad) 28%,var(--line));
+  color:var(--bad);font-size:12.5px;font-weight:700;line-height:1.4;
+}
+.login-err.is-warn{
+  background:var(--warn-bg);border-color:var(--warn-line);color:var(--warn);
+}
+.login-submit{
+  width:100%;min-height:50px;font-size:15px;font-weight:800;
+  border-radius:12px;background:var(--ink);border-color:var(--ink);color:#fff;
+  box-shadow:0 12px 24px -14px rgba(24,27,52,.7);
+}
+.login-submit:hover{background:var(--accent);border-color:var(--accent)}
+.login-submit:disabled{opacity:.65;cursor:wait}
+.login-foot{
+  display:grid;gap:12px;padding-top:16px;border-top:1px dashed var(--line);
+  justify-items:center;text-align:center;
+}
+.login-sec{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:12px;font-weight:600;color:var(--muted);
+}
+.login-sec svg{width:15px;height:15px;fill:none;stroke:#12a36d;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.login-mobile-back{font-size:13px;font-weight:700;color:var(--accent);text-decoration:none}
+.login-mobile-back:hover{text-decoration:underline}
+
+@media (min-width:900px){
+  .adm-login{
+    grid-template-columns:minmax(0,1.18fr) minmax(420px,520px);
+    overflow:hidden;
+    background:#181b34;
+  }
+  .login-hero{
+    position:relative;display:flex;flex-direction:column;justify-content:space-between;
+    padding:34px 44px 36px;overflow:hidden;color:#fff;
+    background:linear-gradient(155deg,#12142a 0%,#181b34 55%,#20286b 100%);
+  }
+  .login-hero::after{
+    content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:var(--cmy);
+  }
+  .login-hero-bg{
+    position:absolute;inset:0;pointer-events:none;overflow:hidden;
+    background-image:radial-gradient(rgba(255,255,255,.11) 1.2px,transparent 1.2px);
+    background-size:22px 22px;
+  }
+  .hero-glow{position:absolute;border-radius:50%;filter:blur(70px);opacity:.48}
+  .hero-glow.g-c{width:380px;height:380px;top:-110px;right:-60px;background:#00a9d6}
+  .hero-glow.g-m{width:360px;height:360px;bottom:-120px;left:-80px;background:#e0267d}
+  .hero-glow.g-y{width:220px;height:220px;bottom:80px;right:12%;background:#ffc629;opacity:.34}
+  .hero-sheet{
+    position:absolute;right:5%;top:50%;transform:translateY(-50%);
+    width:260px;height:330px;opacity:.92;
+  }
+  .sheet-card{
+    position:absolute;inset:0;border-radius:14px;
+    box-shadow:0 24px 50px -20px rgba(0,0,0,.55);
+  }
+  .sheet-card.s1{background:#3c43a8;transform:rotate(-13deg) translate(-28px,18px);opacity:.55}
+  .sheet-card.s2{background:#dfe2ff;transform:rotate(-5deg) translate(-12px,8px);opacity:.8}
+  .sheet-card.s3{
+    background:rgba(255,255,255,.94);transform:rotate(6deg);
+    padding:22px;display:flex;flex-direction:column;gap:12px;
+  }
+  .s-art{
+    height:150px;border-radius:8px;
+    background:
+      radial-gradient(circle at 36% 42%,rgba(0,169,214,.75) 0 38px,transparent 39px),
+      radial-gradient(circle at 60% 45%,rgba(224,38,125,.72) 0 38px,transparent 39px),
+      radial-gradient(circle at 48% 66%,rgba(255,198,41,.82) 0 36px,transparent 37px),
+      #fdf3cf;
+  }
+  .s-line{display:block;height:9px;border-radius:99px;background:#d1d6ec}
+  .s-line.w80{width:80%}.s-line.w60{width:60%}
+  .login-hero-top,.login-hero-copy,.login-hero-foot{position:relative;z-index:2}
+  .login-hero-top{display:flex;align-items:center;justify-content:space-between;gap:16px}
+  .login-hero-brand{
+    display:flex;align-items:center;gap:12px;
+    font-family:"Bricolage Grotesque","Plus Jakarta Sans",sans-serif;
+    font-size:16px;font-weight:800;letter-spacing:-.01em;
+  }
+  .login-back-link{
+    color:#d9dcf3;font-size:13px;font-weight:700;text-decoration:none;
+    padding:8px 14px;border-radius:999px;
+    background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);
+    backdrop-filter:blur(8px);transition:background-color .18s,color .18s;
+  }
+  .login-back-link:hover{background:rgba(255,255,255,.16);color:#fff}
+  .login-hero-copy{max-width:460px;display:grid;gap:16px}
+  .hero-eyebrow{
+    display:inline-flex;width:max-content;padding:5px 12px;border-radius:999px;
+    font-size:11px;font-weight:800;letter-spacing:.1em;
+    background:rgba(255,198,41,.16);border:1px solid rgba(255,198,41,.4);color:#ffd866;
+  }
+  .login-hero-copy h2{
+    font-size:clamp(32px,3.6vw,46px);line-height:1.1;font-weight:800;
+    letter-spacing:-.02em;color:#fff;
+    text-shadow:0 4px 24px rgba(10,12,30,.45);
+  }
+  .hero-sub{font-size:15px;line-height:1.6;color:#d6daf2;max-width:410px}
+  .hero-chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:6px}
+  .hero-chip{
+    display:inline-flex;align-items:center;gap:7px;
+    padding:8px 13px;border-radius:999px;
+    font-size:12.5px;font-weight:700;color:#fff;
+    background:rgba(24,27,52,.58);border:1px solid rgba(255,255,255,.22);
+    backdrop-filter:blur(10px);
+  }
+  .hero-chip svg{width:15px;height:15px;fill:none;stroke:#ffc629;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  .login-hero-foot{
+    display:flex;align-items:center;gap:12px;font-size:12.5px;font-weight:600;color:#b8bde0;
+  }
+  .cmy-dots{display:inline-flex;gap:5px}
+  .cmy-dots i{width:10px;height:10px;border-radius:2px;display:block}
+  .cmy-dots i:nth-child(1){background:#00a9d6}
+  .cmy-dots i:nth-child(2){background:#e0267d}
+  .cmy-dots i:nth-child(3){background:#ffc629}
+  .cmy-dots i:nth-child(4){background:#fff}
+
+  .login-panel{
+    background:#fff;
+    padding:40px 44px;
+    border-radius:32px 0 0 32px;
+    box-shadow:-24px 0 60px -30px rgba(0,0,0,.55);
+    overflow-y:auto;
+  }
+  .login-box{
+    max-width:390px;padding:0;border-radius:0;box-shadow:none;background:none;
+  }
+  .login-mobile-brand,.login-mobile-back{display:none}
+}
+@media (min-width:900px) and (max-width:1320px){
+  .hero-sheet{right:-36px;opacity:.28;transform:translateY(-50%) scale(.92)}
 }

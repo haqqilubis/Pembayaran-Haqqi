@@ -230,6 +230,17 @@
     wrap.classList.toggle("is-warn", rem <= IDLE_WARN_MS);
   }
 
+  function setLoginVisible(show) {
+    $("loginModal").hidden = !show;
+    document.body.classList.toggle("is-login-open", show);
+    if (show) {
+      setTimeout(() => {
+        const email = $("loginEmail");
+        if (email && !email.value) email.focus();
+      }, 60);
+    }
+  }
+
   function performLogout(reason) {
     clearPendingDeleteTimer();
     saveSession(null);
@@ -239,16 +250,18 @@
     $("liveBar").hidden = true;
     $("sideFoot").hidden = true;
     const errEl = $("loginErr");
+    errEl.classList.remove("is-warn");
     if (reason === "timeout") {
       const mins = Math.round(IDLE_TIMEOUT_MS / 60000);
       errEl.textContent = "Sesi berakhir karena tidak ada aktivitas selama " + mins + " menit. Silakan login ulang.";
+      errEl.classList.add("is-warn");
       errEl.hidden = false;
       toast("Otomatis keluar karena tidak ada aktivitas.");
     } else {
       errEl.hidden = true;
       toast("Berhasil keluar");
     }
-    $("loginModal").hidden = false;
+    setLoginVisible(true);
   }
 
   function checkIdleTimeout() {
@@ -334,7 +347,7 @@
     if (!sbEnabled) return false;
     const token = await getValidToken();
     if (!token) {
-      $("loginModal").hidden = false;
+      setLoginVisible(true);
       setLiveStatus("err", "Sesi habis — silakan login ulang");
       return false;
     }
@@ -1033,9 +1046,21 @@
       updateIdleUI(Date.now());
     }
   });
+  $("togglePass").addEventListener("click", () => {
+    const inp = $("loginPass");
+    const show = inp.type === "password";
+    inp.type = show ? "text" : "password";
+    $("eyeOpen").hidden = show;
+    $("eyeOff").hidden = !show;
+    $("togglePass").setAttribute("aria-pressed", String(show));
+    $("togglePass").setAttribute("aria-label", show ? "Sembunyikan kata sandi" : "Tampilkan kata sandi");
+    inp.focus();
+  });
+
   $("loginForm").addEventListener("submit", async e => {
     e.preventDefault();
     const errEl = $("loginErr");
+    errEl.classList.remove("is-warn");
     errEl.hidden = true;
     const btn = $("loginSubmit");
     btn.disabled = true;
@@ -1062,7 +1087,11 @@
         expires_at: Date.now() + ((data.expires_in || 3600) - 60) * 1000
       });
       $("loginPass").value = "";
-      $("loginModal").hidden = true;
+      $("loginPass").type = "password";
+      $("eyeOpen").hidden = false;
+      $("eyeOff").hidden = true;
+      $("togglePass").setAttribute("aria-pressed", "false");
+      setLoginVisible(false);
       touchActivity(true);
       startIdleWatch();
       renderAll();
@@ -1090,7 +1119,7 @@
         pullFromSupabase();
       }
     } else {
-      $("loginModal").hidden = false;
+      setLoginVisible(true);
     }
   }
 })();
