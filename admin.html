@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet"
     href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap">
-  <link rel="stylesheet" href="css/admin.css?v=15">
+  <link rel="stylesheet" href="css/admin.css?v=16">
   <script>
     try {
       var s = JSON.parse(localStorage.getItem("fh-sb-session") || "null");
@@ -24,6 +24,14 @@
 </head>
 
 <body>
+  <div class="page-loader" id="pageLoader" aria-hidden="true">
+    <div class="loader-inner">
+      <div class="loader-logo">FH</div>
+      <p class="loader-title">Panel Kelola Pembayaran</p>
+      <p class="loader-sub">Menyiapkan panel admin…</p>
+      <div class="loader-bar"><i></i></div>
+    </div>
+  </div>
   <div class="adm-wrap">
     <aside class="adm-side">
       <header class="adm-head">
@@ -445,7 +453,7 @@
 
   <script src="js/config.js?v=14"></script>
   <script src="js/supabase-config.js?v=2"></script>
-  <script src="js/admin.js?v=16"></script>
+  <script src="js/admin.js?v=17"></script>
 </body>
 
 </html>

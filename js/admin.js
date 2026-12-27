@@ -1276,6 +1276,21 @@
     }
   });
 
+  const loaderStart = Date.now();
+  let loaderHidden = false;
+  function hidePageLoader() {
+    if (loaderHidden) return;
+    loaderHidden = true;
+    const loader = $("pageLoader");
+    if (!loader) return;
+    const wait = Math.max(0, 480 - (Date.now() - loaderStart));
+    setTimeout(() => {
+      loader.classList.add("is-done");
+      setTimeout(() => { loader.hidden = true; }, 420);
+    }, wait);
+  }
+  const loaderFallback = setTimeout(hidePageLoader, 1600);
+
   applyTheme();
   if (sbEnabled) {
     if (sbSession && sbSession.access_token) {
@@ -1283,20 +1298,29 @@
       if (last && Date.now() - last >= IDLE_TIMEOUT_MS) {
         performLogout("timeout");
         paintAll();
+        clearTimeout(loaderFallback);
+        hidePageLoader();
       } else {
         startIdleWatch();
         setLoginVisible(false);
         paintAll();
         setLiveStatus("busy", "Memuat data live...");
-        pullFromSupabase();
+        pullFromSupabase().finally(() => {
+          clearTimeout(loaderFallback);
+          hidePageLoader();
+        });
       }
     } else {
       setLoginVisible(true);
       paintAll();
+      clearTimeout(loaderFallback);
+      hidePageLoader();
     }
   } else {
     setLoginVisible(false);
     paintAll();
+    clearTimeout(loaderFallback);
+    hidePageLoader();
   }
 })();
 

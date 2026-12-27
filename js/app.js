@@ -753,7 +753,24 @@
     } catch (e) { /* tetap pakai js/config.js lokal */ }
     finally { syncing = false; }
   }
-  syncFromSupabase(true);
+  const loaderStart = Date.now();
+  let loaderHidden = false;
+  function hidePageLoader() {
+    if (loaderHidden) return;
+    loaderHidden = true;
+    const loader = $("pageLoader");
+    if (!loader) return;
+    const wait = Math.max(0, 480 - (Date.now() - loaderStart));
+    setTimeout(() => {
+      loader.classList.add("is-done");
+      setTimeout(() => { loader.hidden = true; }, 420);
+    }, wait);
+  }
+  const loaderFallback = setTimeout(hidePageLoader, 1600);
+  syncFromSupabase(true).finally(() => {
+    clearTimeout(loaderFallback);
+    hidePageLoader();
+  });
   setInterval(() => {
     if (document.visibilityState === "visible") syncFromSupabase(false);
   }, 5000);
